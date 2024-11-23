@@ -3,130 +3,115 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mahindra Review Anatomy — VADER Heatmap</title>
+  <title>Mahindra Review Analysis — SUV Heatmap</title>
   <style>
     :root {
-      --paper: #f5f0e6;
-      --paper-2: #eae2d2;
-      --surface: #fffdf8;
-      --ink: #1e1a16;
-      --muted: #675e52;
-      --rule: #cfc4b0;
-      --red: #c4281c;
-      --green: #246144;
-      --amber: #c27d14;
-      --serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --bg: #f3f6f9;
+      --card: #ffffff;
+      --stage-bg: #dbeaf2;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #c53030;
+      --pos: #15803d;
+      --amber: #d97706;
+      --shadow: 0 6px 22px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      background-color: var(--paper);
-      background-image: radial-gradient(rgba(30, 26, 22, 0.06) 1px, transparent 1px);
-      background-size: 18px 18px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
       color: var(--ink);
-      font-family: var(--sans);
       line-height: 1.45;
     }
 
-    .page {
-      max-width: 1080px;
+    .container {
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 20px 18px 56px;
+      padding: 26px 20px 56px;
     }
 
-    .topbar {
+    header {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: flex-end;
-      flex-wrap: wrap;
-      gap: 12px;
-      border-top: 3px solid var(--ink);
-      border-bottom: 1.5px solid var(--ink);
-      padding: 12px 0;
-      margin-bottom: 16px;
+      gap: 14px;
+      margin-bottom: 20px;
     }
 
     h1 {
       margin: 0;
-      font-family: var(--serif);
-      font-size: clamp(26px, 4vw, 38px);
-      line-height: 1.05;
+      font-size: clamp(24px, 3.6vw, 34px);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .header-meta {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-num {
+      font-size: 24px;
+      font-weight: 800;
       letter-spacing: -0.02em;
     }
 
-    h1 em { color: var(--red); font-style: italic; }
-
-    .tagline {
-      margin: 5px 0 0;
-      font-size: 13.5px;
+    .stat-lbl {
+      font-size: 12px;
       color: var(--muted);
+      margin-top: 1px;
     }
 
-    .stamp {
-      font-family: var(--mono);
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--red);
-      border: 1.5px solid var(--red);
-      padding: 3px 9px;
-      transform: rotate(-2deg);
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
     }
 
-    /* Compact odometer strip */
-    .odo {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      background: var(--ink);
-      color: var(--paper);
-      border: 2px solid var(--ink);
-      box-shadow: 4px 4px 0 var(--red);
-      margin-bottom: 18px;
-    }
-
-    .odo-cell {
-      padding: 10px 14px;
-      border-right: 1px solid #3f3830;
-    }
-    .odo-cell:last-child { border-right: 0; }
-    .odo-val { font-family: var(--mono); font-size: 22px; font-weight: 700; line-height: 1.1; }
-    .odo-lbl { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #c7bba7; margin-top: 3px; }
-
-    /* Exhibit cards */
-    .exhibit {
-      background: var(--surface);
-      border: 2px solid var(--ink);
-      box-shadow: 4px 4px 0 var(--ink);
-      padding: 16px 18px;
-      margin-bottom: 18px;
-    }
-
-    .ex-head {
+    .card-head {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px dashed var(--rule);
+      margin-bottom: 14px;
     }
 
-    .ex-title {
+    .card-title-wrap {
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    .ex-head h2 {
+    .card h2 {
       margin: 0;
-      font-family: var(--serif);
-      font-size: 20px;
+      font-size: 18px;
       letter-spacing: -0.01em;
     }
 
@@ -137,13 +122,13 @@
       width: 18px;
       height: 18px;
       border-radius: 50%;
-      border: 1.5px solid var(--muted);
+      border: 1px solid #cbd5e1;
       color: var(--muted);
-      font-family: var(--mono);
       font-size: 11px;
       font-weight: 700;
       cursor: help;
       position: relative;
+      background: #f8fafc;
     }
 
     .info-dot:hover::after {
@@ -154,15 +139,15 @@
       transform: translateX(-50%);
       width: 240px;
       background: var(--ink);
-      color: var(--paper);
-      font-family: var(--sans);
+      color: #fff;
       font-size: 11.5px;
       font-weight: 400;
       line-height: 1.35;
-      padding: 7px 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
       z-index: 50;
       pointer-events: none;
-      box-shadow: 3px 3px 0 var(--red);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
     }
 
     .controls {
@@ -174,44 +159,47 @@
 
     .tabs {
       display: inline-flex;
-      border: 1.5px solid var(--ink);
-      background: var(--paper);
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
     }
 
     .tabs button {
       border: 0;
-      border-right: 1.5px solid var(--ink);
       background: transparent;
-      color: var(--ink);
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 6px 10px;
+      color: #475569;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
       cursor: pointer;
+      transition: background 0.15s, color 0.15s;
     }
-    .tabs button:last-child { border-right: 0; }
-    .tabs button.active { background: var(--ink); color: var(--surface); }
+
+    .tabs button.active {
+      background: #ffffff;
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
 
     select {
-      font-family: var(--mono);
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 6px 10px;
-      border: 1.5px solid var(--ink);
-      background: var(--paper);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
       color: var(--ink);
       cursor: pointer;
     }
 
-    /* Car SVG Canvas */
     .car-stage {
-      background-color: #ebe4d5;
-      background-image:
-        linear-gradient(to right, rgba(30,26,22,0.06) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(30,26,22,0.06) 1px, transparent 1px);
-      background-size: 26px 26px;
-      border: 1.5px solid var(--ink);
-      padding: 12px;
+      background: var(--stage-bg);
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 14px;
       position: relative;
     }
 
@@ -224,26 +212,27 @@
 
     .car-zone {
       cursor: pointer;
-      transition: opacity 0.15s, stroke-width 0.15s, fill 0.25s;
+      transition: filter 0.15s, stroke-width 0.15s, fill 0.25s;
     }
 
     .car-zone:hover {
-      stroke-width: 3.2;
+      stroke-width: 3;
       filter: brightness(0.95);
     }
 
     .zone-label {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 11px;
       font-weight: 700;
-      fill: #1e1a16;
+      fill: #1e293b;
       pointer-events: none;
     }
 
     .zone-sub {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 10px;
-      fill: #3d352d;
+      font-weight: 600;
+      fill: #475569;
       pointer-events: none;
     }
 
@@ -253,10 +242,10 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 10px;
-      font-family: var(--mono);
-      font-size: 11px;
+      margin-top: 12px;
+      font-size: 12px;
       color: var(--muted);
+      font-weight: 600;
     }
 
     .grad-wrap {
@@ -267,14 +256,15 @@
 
     .grad {
       width: 150px;
-      height: 11px;
-      border: 1px solid var(--ink);
+      height: 10px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
     }
 
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 18px;
+      gap: 20px;
     }
 
     .scatter-wrap svg, .hist-wrap svg {
@@ -283,133 +273,137 @@
       display: block;
     }
 
-    /* Compact color matrix */
     .matrix {
       width: 100%;
       border-collapse: collapse;
-      font-family: var(--mono);
       font-size: 12px;
-      margin-top: 8px;
-    }
-    .matrix th, .matrix td {
-      border: 1.5px solid var(--ink);
-      padding: 8px 6px;
-      text-align: center;
-    }
-    .matrix th {
-      background: var(--paper);
-      font-size: 10.5px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      margin-top: 10px;
+      border-radius: 10px;
+      overflow: hidden;
     }
 
-    /* Compact why strip */
+    .matrix th, .matrix td {
+      border: 1px solid var(--border);
+      padding: 8px 6px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .matrix th {
+      background: #f8fafc;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
     .pills-row {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 6px;
     }
-    .why-chip {
-      border: 1.5px solid var(--ink);
-      background: var(--paper);
-      padding: 6px 10px;
-      font-family: var(--mono);
-      font-size: 11.5px;
-    }
-    .why-chip b { color: var(--red); }
 
-    /* Clippings */
+    .why-chip {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .why-chip b {
+      color: var(--accent);
+      margin-right: 4px;
+    }
+
     .clippings {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 12px;
     }
+
     .clip {
-      border: 1.5px solid var(--ink);
-      background: var(--paper);
-      padding: 11px 13px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 13px 14px;
       font-size: 13px;
     }
+
     .clip-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-family: var(--mono);
-      font-size: 10.5px;
+      font-size: 11.5px;
       color: var(--muted);
-      margin-bottom: 6px;
-      border-bottom: 1px dashed var(--rule);
-      padding-bottom: 5px;
+      font-weight: 600;
+      margin-bottom: 7px;
     }
+
     .clip p {
       margin: 0;
-      font-family: var(--serif);
-      font-size: 13.5px;
-      line-height: 1.45;
+      color: #334155;
+      line-height: 1.48;
     }
-    .badge {
-      padding: 1px 6px;
-      font-weight: 700;
-      border: 1px solid;
-      text-transform: uppercase;
-      font-size: 9.5px;
-    }
-    .badge.pos { color: var(--green); border-color: var(--green); background: #e6f2ec; }
-    .badge.neg { color: var(--red); border-color: var(--red); background: #faeae8; }
-    .badge.neu { color: #574f45; border-color: #7c7265; background: #ede6d6; }
 
-    /* Tooltip */
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 10.5px;
+    }
+
+    .badge.pos { color: #15803d; background: #dcfce7; }
+    .badge.neg { color: #b91c1c; background: #fee2e2; }
+    .badge.neu { color: #475569; background: #e2e8f0; }
+
     #tooltip {
       position: fixed;
       pointer-events: none;
       background: var(--ink);
-      color: var(--paper);
-      border: 1.5px solid var(--ink);
-      box-shadow: 4px 4px 0 var(--red);
+      color: #fff;
+      border-radius: 10px;
       padding: 9px 12px;
-      font-family: var(--mono);
-      font-size: 11.5px;
+      font-size: 12px;
       line-height: 1.45;
       max-width: 240px;
       z-index: 100;
       display: none;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.25);
     }
+
     #tooltip strong {
       display: block;
-      font-family: var(--serif);
-      font-size: 14.5px;
-      margin-bottom: 3px;
-      color: #fffdf8;
+      font-size: 13px;
+      margin-bottom: 2px;
     }
 
     footer {
       text-align: center;
-      font-family: var(--mono);
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
-      margin-top: 20px;
+      margin-top: 14px;
     }
   </style>
 </head>
 <body>
-  <div class="page">
-    <div class="topbar">
+  <div class="container">
+    <header>
       <div>
-        <h1>Mahindra Review <em>Anatomy</em></h1>
-        <p class="tagline">Interactive VADER sentiment explorer across 6,226 Mahindra owner reviews from CarDekho &amp; CarWale.</p>
+        <h1>Mahindra Review Analysis</h1>
+        <div class="header-meta">Interactive VADER sentiment explorer across 6,226 owner reviews from CarDekho &amp; CarWale</div>
       </div>
-      <div class="stamp">No License · Just Data</div>
-    </div>
+    </header>
 
-    <div class="odo" id="global-odo"></div>
+    <section class="stats-strip" id="global-odo"></section>
 
     <!-- CENTERPIECE: CAR HEATMAP -->
-    <section class="exhibit">
-      <div class="ex-head">
-        <div class="ex-title">
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title-wrap">
           <h2>SUV Sentiment Heatmap</h2>
-          <span class="info-dot" data-tip="Each part of the SUV maps to reviews mentioning that topic. Hover any zone for exact counts & VADER scores.">i</span>
+          <span class="info-dot" data-tip="Each part of the SUV maps to reviews mentioning that topic. Hover any zone for exact counts and VADER scores.">i</span>
         </div>
         <div class="controls">
           <div class="tabs" id="ds-toggle">
@@ -428,68 +422,63 @@
 
       <div class="car-stage">
         <svg id="car-svg" viewBox="0 0 920 390" role="img" aria-label="Interactive Mahindra SUV sentiment heatmap">
-          <!-- Ground line -->
-          <line x1="60" y1="316" x2="860" y2="316" stroke="#1e1a16" stroke-width="2" stroke-dasharray="6 5" opacity="0.45"/>
+          <line x1="60" y1="316" x2="860" y2="316" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5" opacity="0.5"/>
 
           <!-- Floating badge 1: Price & Value -->
           <g class="car-zone-group">
-            <rect id="z-price" class="car-zone" data-topic="Price & Value" x="70" y="34" width="165" height="62" rx="4" stroke="#1e1a16" stroke-width="2"/>
+            <rect id="z-price" class="car-zone" data-topic="Price & Value" x="70" y="34" width="165" height="62" rx="10" stroke="#334155" stroke-width="1.8"/>
             <text x="152" y="59" text-anchor="middle" class="zone-label">PRICE &amp; VALUE</text>
             <text id="l-price" x="152" y="77" text-anchor="middle" class="zone-sub">—</text>
-            <line x1="200" y1="96" x2="255" y2="146" stroke="#1e1a16" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <line x1="200" y1="96" x2="255" y2="146" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3"/>
           </g>
 
           <!-- Floating badge 2: Service & Maintenance -->
           <g class="car-zone-group">
-            <rect id="z-service" class="car-zone" data-topic="Service & Maintenance" x="685" y="34" width="175" height="62" rx="4" stroke="#1e1a16" stroke-width="2"/>
+            <rect id="z-service" class="car-zone" data-topic="Service & Maintenance" x="685" y="34" width="175" height="62" rx="10" stroke="#334155" stroke-width="1.8"/>
             <text x="772" y="59" text-anchor="middle" class="zone-label">SERVICE &amp; DEALER</text>
             <text id="l-service" x="772" y="77" text-anchor="middle" class="zone-sub">—</text>
-            <line x1="720" y1="96" x2="660" y2="152" stroke="#1e1a16" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <line x1="720" y1="96" x2="660" y2="152" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3"/>
           </g>
 
-          <!-- Rear Spare Wheel -> Looks / Design accent (non-interactive silhouette) -->
-          <rect x="752" y="176" width="28" height="84" rx="6" fill="#2c2620" stroke="#1e1a16" stroke-width="2"/>
+          <!-- Rear Spare Wheel -->
+          <rect x="752" y="176" width="28" height="84" rx="7" fill="#334155" stroke="#1e293b" stroke-width="2"/>
 
           <!-- Body Shell / Frame -> Safety & Build -->
           <path id="z-safety" class="car-zone" data-topic="Safety & Build"
             d="M150,264 L150,210 Q152,190 175,184 L290,176 L355,108 Q364,98 380,98 L705,98 Q730,98 738,120 L752,188 L752,264 Z"
-            stroke="#1e1a16" stroke-width="2.5"/>
+            stroke="#1e293b" stroke-width="2.2"/>
 
           <!-- Hood / Engine Bay -> Engine & Power -->
           <path id="z-engine" class="car-zone" data-topic="Engine & Power"
             d="M156,198 Q162,186 178,184 L294,176 L294,256 L156,256 Z"
-            stroke="#1e1a16" stroke-width="2"/>
+            stroke="#334155" stroke-width="1.8"/>
 
           <!-- Front Grille & Headlight -> Looks & Design -->
           <path id="z-looks" class="car-zone" data-topic="Looks & Design"
             d="M132,202 Q132,190 144,188 L164,188 L164,258 L138,258 Q132,258 132,248 Z"
-            stroke="#1e1a16" stroke-width="2"/>
-          <!-- Grille slats -->
-          <line x1="142" y1="202" x2="142" y2="232" stroke="#1e1a16" stroke-width="1.5" opacity="0.5"/>
-          <line x1="149" y1="202" x2="149" y2="232" stroke="#1e1a16" stroke-width="1.5" opacity="0.5"/>
-          <line x1="156" y1="202" x2="156" y2="232" stroke="#1e1a16" stroke-width="1.5" opacity="0.5"/>
+            stroke="#334155" stroke-width="1.8"/>
+          <line x1="142" y1="202" x2="142" y2="232" stroke="#1e293b" stroke-width="1.5" opacity="0.45"/>
+          <line x1="149" y1="202" x2="149" y2="232" stroke="#1e293b" stroke-width="1.5" opacity="0.45"/>
+          <line x1="156" y1="202" x2="156" y2="232" stroke="#1e293b" stroke-width="1.5" opacity="0.45"/>
 
           <!-- Cabin / Windows -> Comfort & Space -->
           <path id="z-comfort" class="car-zone" data-topic="Comfort & Space"
             d="M326,174 L374,116 Q380,109 392,109 L562,109 L562,174 Z"
-            stroke="#1e1a16" stroke-width="2"/>
+            stroke="#334155" stroke-width="1.8"/>
 
-          <!-- Rear Cabin / Dash & Infotainment -> Features & Tech -->
+          <!-- Rear Cabin -> Features & Tech -->
           <path id="z-features" class="car-zone" data-topic="Features & Tech"
             d="M570,109 L702,109 Q718,109 723,124 L734,174 L570,174 Z"
-            stroke="#1e1a16" stroke-width="2"/>
+            stroke="#334155" stroke-width="1.8"/>
 
           <!-- Fuel Cap / Rear Quarter -> Mileage -->
           <rect id="z-mileage" class="car-zone" data-topic="Mileage"
-            x="612" y="186" width="122" height="66" rx="4" stroke="#1e1a16" stroke-width="2"/>
-          <!-- tiny fuel icon -->
-          <circle cx="673" cy="204" r="6" fill="none" stroke="#1e1a16" stroke-width="1.5" opacity="0.55"/>
+            x="612" y="186" width="122" height="66" rx="8" stroke="#334155" stroke-width="1.8"/>
+          <circle cx="673" cy="204" r="6" fill="none" stroke="#334155" stroke-width="1.5" opacity="0.5"/>
 
-          <!-- Door / Mid Chassis Label for Safety & Build -->
           <text x="454" y="218" text-anchor="middle" class="zone-label">SAFETY &amp; BUILD</text>
           <text id="l-safety" x="454" y="234" text-anchor="middle" class="zone-sub">—</text>
 
-          <!-- Labels inside zones -->
           <text x="225" y="217" text-anchor="middle" class="zone-label">ENGINE</text>
           <text id="l-engine" x="225" y="233" text-anchor="middle" class="zone-sub">—</text>
 
@@ -502,36 +491,34 @@
           <text x="673" y="226" text-anchor="middle" class="zone-label">MILEAGE</text>
           <text id="l-mileage" x="673" y="241" text-anchor="middle" class="zone-sub">—</text>
 
-          <!-- Looks callout -->
-          <line x1="132" y1="224" x2="88" y2="224" stroke="#1e1a16" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <line x1="132" y1="224" x2="88" y2="224" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 3"/>
           <text x="82" y="221" text-anchor="end" class="zone-label">LOOKS</text>
           <text id="l-looks" x="82" y="235" text-anchor="end" class="zone-sub">—</text>
 
           <!-- Underbody Bar -> Off-Road -->
           <rect id="z-offroad" class="car-zone" data-topic="Off-Road"
-            x="338" y="274" width="244" height="32" rx="4" stroke="#1e1a16" stroke-width="2"/>
+            x="338" y="274" width="244" height="32" rx="8" stroke="#334155" stroke-width="1.8"/>
           <text x="460" y="289" text-anchor="middle" class="zone-label">OFF-ROAD &amp; CLEARANCE</text>
           <text id="l-offroad" x="460" y="302" text-anchor="middle" class="zone-sub">—</text>
 
           <!-- Front Wheel -> Suspension & Brakes -->
           <g class="car-zone-group">
-            <circle cx="268" cy="274" r="44" fill="#2c2620" stroke="#1e1a16" stroke-width="2.5"/>
-            <circle id="z-susp-f" class="car-zone" data-topic="Suspension & Brakes" cx="268" cy="274" r="27" stroke="#1e1a16" stroke-width="2"/>
-            <circle cx="268" cy="274" r="7" fill="#1e1a16"/>
+            <circle cx="268" cy="274" r="44" fill="#334155" stroke="#1e293b" stroke-width="2.2"/>
+            <circle id="z-susp-f" class="car-zone" data-topic="Suspension & Brakes" cx="268" cy="274" r="27" stroke="#1e293b" stroke-width="1.8"/>
+            <circle cx="268" cy="274" r="7" fill="#1e293b"/>
           </g>
 
           <!-- Rear Wheel -> Suspension & Brakes -->
           <g class="car-zone-group">
-            <circle cx="652" cy="274" r="44" fill="#2c2620" stroke="#1e1a16" stroke-width="2.5"/>
-            <circle id="z-susp-r" class="car-zone" data-topic="Suspension & Brakes" cx="652" cy="274" r="27" stroke="#1e1a16" stroke-width="2"/>
-            <circle cx="652" cy="274" r="7" fill="#1e1a16"/>
+            <circle cx="652" cy="274" r="44" fill="#334155" stroke="#1e293b" stroke-width="2.2"/>
+            <circle id="z-susp-r" class="car-zone" data-topic="Suspension & Brakes" cx="652" cy="274" r="27" stroke="#1e293b" stroke-width="1.8"/>
+            <circle cx="652" cy="274" r="7" fill="#1e293b"/>
           </g>
 
-          <!-- Wheel label -->
           <text x="268" y="346" text-anchor="middle" class="zone-label">SUSPENSION &amp; BRAKES</text>
           <text id="l-susp" x="268" y="362" text-anchor="middle" class="zone-sub">—</text>
-          <line x1="268" y1="318" x2="268" y2="332" stroke="#1e1a16" stroke-width="1.5"/>
-          <line x1="652" y1="318" x2="652" y2="332" stroke="#1e1a16" stroke-width="1.5"/>
+          <line x1="268" y1="318" x2="268" y2="332" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="652" y1="318" x2="652" y2="332" stroke="#64748b" stroke-width="1.5"/>
           <text x="652" y="346" text-anchor="middle" class="zone-label">SUSPENSION &amp; BRAKES</text>
           <text id="l-susp-r" x="652" y="362" text-anchor="middle" class="zone-sub">—</text>
         </svg>
@@ -549,9 +536,9 @@
 
     <!-- ROW 2: SCATTER + COMPOUND HISTOGRAM -->
     <div class="grid-2">
-      <section class="exhibit" style="margin-bottom:18px;">
-        <div class="ex-head">
-          <div class="ex-title">
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title-wrap">
             <h2>Stars vs. VADER Mood</h2>
             <span class="info-dot" data-tip="X = avg star rating, Y = avg VADER compound score, bubble size = review count. Click any bubble to filter the SUV heatmap above.">i</span>
           </div>
@@ -559,9 +546,9 @@
         <div class="scatter-wrap" id="scatter-box"></div>
       </section>
 
-      <section class="exhibit" style="margin-bottom:18px;">
-        <div class="ex-head">
-          <div class="ex-title">
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title-wrap">
             <h2>Sentiment Distribution</h2>
             <span class="info-dot" data-tip="All 6,226 non-empty reviews binned by VADER compound score from -1.0 (very negative) to +1.0 (very positive).">i</span>
           </div>
@@ -571,13 +558,13 @@
       </section>
     </div>
 
-    <!-- WHY VADER (compact strip, no essay wall) -->
-    <section class="exhibit">
-      <div class="ex-head">
-        <div class="ex-title">
+    <!-- WHY VADER -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title-wrap">
           <h2>Why VADER?</h2>
+          <span class="info-dot" data-tip="Uses raw text with standard compound thresholds (>= 0.05 / <= -0.05), fixing 108 flipped labels from the original app.py.">i</span>
         </div>
-        <span style="font-family:var(--mono); font-size:11px; color:var(--muted);">Raw text + compound &ge; 0.05 / &le; -0.05 (fixed 108 flipped labels from old app.py)</span>
       </div>
       <div class="pills-row">
         <div class="why-chip"><b>01</b> No labeled training set needed</div>
@@ -588,11 +575,11 @@
     </section>
 
     <!-- SAMPLE REVIEWS -->
-    <section class="exhibit">
-      <div class="ex-head">
-        <div class="ex-title">
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title-wrap">
           <h2>Owner Clippings</h2>
-          <span class="info-dot" data-tip="Short real reviews matching the selected site & model above.">i</span>
+          <span class="info-dot" data-tip="Short real reviews matching the selected site and model above.">i</span>
         </div>
       </div>
       <div class="clippings" id="sample-reviews"></div>
@@ -731,14 +718,14 @@
     function renderOdo() {
       const ov = DATA.overall;
       const items = [
-        { val: (ov.non_empty_total + DATA.empty_total).toLocaleString(), lbl: 'Scraped' },
-        { val: ov.non_empty_total.toLocaleString(), lbl: 'Analyzed' },
-        { val: '4.43★', lbl: 'Avg Rating' },
-        { val: pct(ov.sent_std.Positive, ov.non_empty_total), lbl: 'Positive' },
-        { val: '+' + ov.avg_compound.toFixed(2), lbl: 'Avg Compound' },
+        { val: (ov.non_empty_total + DATA.empty_total).toLocaleString(), lbl: 'Reviews Scraped' },
+        { val: ov.non_empty_total.toLocaleString(), lbl: 'Non-Empty Analyzed' },
+        { val: '4.43★', lbl: 'Avg Star Rating' },
+        { val: pct(ov.sent_std.Positive, ov.non_empty_total), lbl: 'Positive Sentiment' },
+        { val: '+' + ov.avg_compound.toFixed(2), lbl: 'Avg Compound Score' },
       ];
       document.getElementById('global-odo').innerHTML = items.map(i => `
-        <div class="odo-cell"><div class="odo-val">${i.val}</div><div class="odo-lbl">${i.lbl}</div></div>
+        <div class="stat"><div class="stat-num">${i.val}</div><div class="stat-lbl">${i.lbl}</div></div>
       `).join('');
     }
 
@@ -768,15 +755,15 @@
 
       const gradEl = document.getElementById('scale-grad');
       if (state.mode === 'neg') {
-        gradEl.style.background = 'linear-gradient(90deg, #f7efe0, #e69c65, #c4281c)';
+        gradEl.style.background = 'linear-gradient(90deg, #fffaf0, #f6ad55, #c53030)';
         document.getElementById('scale-min').textContent = (minV * 100).toFixed(1) + '% neg';
         document.getElementById('scale-max').textContent = (maxV * 100).toFixed(1) + '% neg';
       } else if (state.mode === 'avg') {
-        gradEl.style.background = 'linear-gradient(90deg, #f4e8d4, #87be9e, #246144)';
+        gradEl.style.background = 'linear-gradient(90deg, #f1f5f9, #86efac, #15803d)';
         document.getElementById('scale-min').textContent = (minV >= 0 ? '+' : '') + minV.toFixed(2);
         document.getElementById('scale-max').textContent = (maxV >= 0 ? '+' : '') + maxV.toFixed(2);
       } else {
-        gradEl.style.background = 'linear-gradient(90deg, #f7efe0, #e5b869, #b86a12)';
+        gradEl.style.background = 'linear-gradient(90deg, #fffaf0, #fcd34d, #d97706)';
         document.getElementById('scale-min').textContent = minV.toLocaleString();
         document.getElementById('scale-max').textContent = maxV.toLocaleString() + ' mentions';
       }
@@ -785,11 +772,11 @@
         const d = currentTopics[z.topic];
         const v = state.mode === 'neg' ? d.negRate : state.mode === 'avg' ? d.avgC : d.count;
         const t = d.count ? (v - minV) / span : 0;
-        let fill = '#efe9dc';
+        let fill = '#f8fafc';
         if (d.count) {
-          if (state.mode === 'neg') fill = lerpColor([247,239,224], [196,40,28], t);
-          else if (state.mode === 'avg') fill = lerpColor([244,232,212], [36,97,68], t);
-          else fill = lerpColor([247,239,224], [194,125,20], t);
+          if (state.mode === 'neg') fill = lerpColor([255,250,240], [197,48,48], t);
+          else if (state.mode === 'avg') fill = lerpColor([241,245,249], [21,128,61], t);
+          else fill = lerpColor([255,250,240], [217,119,6], t);
         }
         for (const id of z.ids) {
           const el = document.getElementById(id);
@@ -828,23 +815,23 @@
         const cx = sx(m.avg_star), cy = sy(m.avg_compound);
         const r = 6 + Math.sqrt(m.non_empty / maxN) * 18;
         const active = state.model === m.slug;
-        const fill = active ? '#c4281c' : '#246144';
+        const fill = active ? '#c53030' : '#0284c7';
         const op = active ? 0.92 : 0.72;
         return `<g class="bubble" data-slug="${esc(m.slug)}" data-name="${esc(m.name)}" data-n="${m.non_empty}" data-star="${m.avg_star.toFixed(2)}" data-c="${m.avg_compound.toFixed(3)}" style="cursor:pointer;">
-          <circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" fill-opacity="${op}" stroke="#1e1a16" stroke-width="${active ? 2.5 : 1.5}"/>
-          ${m.non_empty >= 120 || active ? `<text x="${cx}" y="${cy - r - 4}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" fill="#1e1a16">${esc(m.name)}</text>` : ''}
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" fill-opacity="${op}" stroke="#1e293b" stroke-width="${active ? 2.5 : 1.4}"/>
+          ${m.non_empty >= 120 || active ? `<text x="${cx}" y="${cy - r - 4}" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="10" font-weight="700" fill="#1e293b">${esc(m.name)}</text>` : ''}
         </g>`;
       }).join('');
 
       document.getElementById('scatter-box').innerHTML = `
         <svg viewBox="0 0 ${W} ${H}">
-          ${yTicks.map(t => `<line x1="${padL}" y1="${sy(t)}" x2="${W-padR}" y2="${sy(t)}" stroke="#cfc4b0" stroke-dasharray="3 3"/>
-            <text x="${padL-6}" y="${sy(t)+3}" text-anchor="end" font-family="ui-monospace,monospace" font-size="10" fill="#675e52">+${t.toFixed(2)}</text>`).join('')}
-          ${xTicks.map(t => `<line x1="${sx(t)}" y1="${padT}" x2="${sx(t)}" y2="${H-padB}" stroke="#cfc4b0" stroke-dasharray="3 3"/>
-            <text x="${sx(t)}" y="${H-padB+15}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#675e52">${t.toFixed(1)}★</text>`).join('')}
-          <line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#1e1a16" stroke-width="1.5"/>
-          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="#1e1a16" stroke-width="1.5"/>
-          <text x="${(W+padL)/2}" y="${H-6}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#675e52">AVG STAR RATING</text>
+          ${yTicks.map(t => `<line x1="${padL}" y1="${sy(t)}" x2="${W-padR}" y2="${sy(t)}" stroke="#e2e8f0"/>
+            <text x="${padL-6}" y="${sy(t)+3}" text-anchor="end" font-family="-apple-system,sans-serif" font-size="10" fill="#64748b">+${t.toFixed(2)}</text>`).join('')}
+          ${xTicks.map(t => `<line x1="${sx(t)}" y1="${padT}" x2="${sx(t)}" y2="${H-padB}" stroke="#e2e8f0"/>
+            <text x="${sx(t)}" y="${H-padB+15}" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="10" fill="#64748b">${t.toFixed(1)}★</text>`).join('')}
+          <line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#94a3b8" stroke-width="1.5"/>
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="${(W+padL)/2}" y="${H-6}" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="10" font-weight="600" fill="#64748b">AVG STAR RATING</text>
           ${circles}
         </svg>`;
 
@@ -855,14 +842,13 @@
           render();
         });
         b.addEventListener('mousemove', e => {
-          showTip(e, `<strong>${esc(b.dataset.name)}</strong>${b.dataset.n} reviews<br/>${b.dataset.star}★ · compound +${b.dataset.c}<br/><span style="color:#c7bba7">Click to filter SUV</span>`);
+          showTip(e, `<strong>${esc(b.dataset.name)}</strong>${b.dataset.n} reviews<br/>${b.dataset.star}★ · compound +${b.dataset.c}<br/><span style="color:#94a3b8">Click to filter SUV</span>`);
         });
         b.addEventListener('mouseleave', hideTip);
       });
     }
 
     function renderStaticCharts() {
-      // Compound Histogram (-1 to +1, 20 bins)
       const bins = DATA.overall.compound_bins;
       const maxB = Math.max(...bins);
       const W = 440, H = 135, padB = 22, padT = 8, bw = (W - 20) / bins.length;
@@ -870,19 +856,18 @@
         const h = (v / maxB) * (H - padB - padT);
         const x = 10 + i * bw;
         const y = H - padB - h;
-        const col = i < 9 ? '#c4281c' : i === 9 || i === 10 ? '#a3998b' : '#246144';
-        return `<rect x="${x+1}" y="${y}" width="${bw-2}" height="${h}" fill="${col}" stroke="#1e1a16" stroke-width="0.6"/>`;
+        const col = i < 9 ? '#c53030' : i === 9 || i === 10 ? '#94a3b8' : '#15803d';
+        return `<rect x="${x+1.5}" y="${y}" width="${bw-3}" height="${h}" rx="2" fill="${col}"/>`;
       }).join('');
       document.getElementById('hist-box').innerHTML = `
         <svg viewBox="0 0 ${W} ${H}">
           ${bars}
-          <line x1="10" y1="${H-padB}" x2="${W-10}" y2="${H-padB}" stroke="#1e1a16" stroke-width="1.5"/>
-          <text x="12" y="${H-6}" font-family="ui-monospace,monospace" font-size="10" fill="#675e52">-1.0</text>
-          <text x="${W/2}" y="${H-6}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#675e52">0.0</text>
-          <text x="${W-12}" y="${H-6}" text-anchor="end" font-family="ui-monospace,monospace" font-size="10" fill="#675e52">+1.0</text>
+          <line x1="10" y1="${H-padB}" x2="${W-10}" y2="${H-padB}" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="12" y="${H-6}" font-family="-apple-system,sans-serif" font-size="10" fill="#64748b">-1.0</text>
+          <text x="${W/2}" y="${H-6}" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="10" fill="#64748b">0.0</text>
+          <text x="${W-12}" y="${H-6}" text-anchor="end" font-family="-apple-system,sans-serif" font-size="10" fill="#64748b">+1.0</text>
         </svg>`;
 
-      // Color-coded Stars x Sentiment matrix
       const ss = DATA.overall.star_sent;
       const head = `<tr><th>Star</th><th>Positive</th><th>Neutral</th><th>Negative</th></tr>`;
       const rows = ['5','4','3','2','1'].map(s => {
@@ -891,11 +876,11 @@
         const tot = p + u + n || 1;
         const cell = (v, rgb) => {
           const share = v / tot;
-          const bg = lerpColor([255,253,248], rgb, share);
-          const ink = share > 0.55 ? '#fffdf8' : '#1e1a16';
+          const bg = lerpColor([255,255,255], rgb, share);
+          const ink = share > 0.55 ? '#ffffff' : '#1e293b';
           return `<td style="background:${bg};color:${ink};font-weight:700;">${v.toLocaleString()} <span style="font-weight:400;font-size:10px;">(${Math.round(share*100)}%)</span></td>`;
         };
-        return `<tr><th>${s}★</th>${cell(p, [36,97,68])}${cell(u, [130,120,108])}${cell(n, [196,40,28])}</tr>`;
+        return `<tr><th>${s}★</th>${cell(p, [21,128,61])}${cell(u, [148,163,184])}${cell(n, [197,48,48])}</tr>`;
       }).join('');
       document.getElementById('matrix-table').innerHTML = head + rows;
     }
@@ -914,7 +899,7 @@
           </div>
           <p>&ldquo;${esc(r.text)}&rdquo;</p>
         </div>
-      `).join('') : '<span style="font-family:var(--mono);font-size:12px;color:var(--muted);">No medium-length excerpts for this filter.</span>';
+      `).join('') : '<span style="font-size:12px;color:var(--muted);">No medium-length excerpts for this filter.</span>';
     }
 
     function render() {
