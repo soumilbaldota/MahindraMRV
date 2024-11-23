@@ -392,7 +392,7 @@
     <header>
       <div>
         <h1>Mahindra Review Analysis</h1>
-        <div class="header-meta">Interactive VADER sentiment explorer across 6,226 owner reviews from CarDekho &amp; CarWale</div>
+        <div class="header-meta">Interactive VADER sentiment explorer across 6,226 Mahindra owner reviews</div>
       </div>
     </header>
 
@@ -406,11 +406,6 @@
           <span class="info-dot" data-tip="Each part of the SUV maps to reviews mentioning that topic. Hover any zone for exact counts and VADER scores.">i</span>
         </div>
         <div class="controls">
-          <div class="tabs" id="ds-toggle">
-            <button data-ds="both" class="active">Both</button>
-            <button data-ds="cardekho">CarDekho</button>
-            <button data-ds="carwale">CarWale</button>
-          </div>
           <select id="model-select" aria-label="Select model"></select>
           <div class="tabs" id="mode-toggle">
             <button data-mode="neg" class="active">% Complaints</button>
@@ -579,14 +574,14 @@
       <div class="card-head">
         <div class="card-title-wrap">
           <h2>Owner Clippings</h2>
-          <span class="info-dot" data-tip="Short real reviews matching the selected site and model above.">i</span>
+          <span class="info-dot" data-tip="Short real reviews matching the selected model above.">i</span>
         </div>
       </div>
       <div class="clippings" id="sample-reviews"></div>
     </section>
 
     <footer>
-      MahindraMRV · Offline interactive report · 4,961 CarDekho + 1,400 CarWale reviews (6,226 non-empty)
+      MahindraMRV · Offline interactive report · 6,226 Mahindra owner reviews analyzed with VADER
     </footer>
   </div>
 
@@ -930,15 +925,6 @@
         showTip(e, `<strong>${esc(topic)}</strong>Mentions: ${d.count.toLocaleString()}<br/>Positive: ${d.pos.toLocaleString()} (${pct(d.pos, d.count)})<br/>Negative: ${d.neg.toLocaleString()} (${pct(d.neg, d.count)})<br/>Avg mood: ${d.avgC >= 0 ? '+' : ''}${d.avgC.toFixed(3)}`);
       });
       el.addEventListener('mouseleave', hideTip);
-    });
-
-    document.querySelectorAll('#ds-toggle button').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#ds-toggle button').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.ds = btn.dataset.ds;
-        render();
-      });
     });
 
     document.querySelectorAll('#mode-toggle button').forEach(btn => {
