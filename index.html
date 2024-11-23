@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mahindra Review Anatomy — VADER Heatmap</title>
+  <style>
+    :root {
+      --paper: #f5f0e6;
+      --paper-2: #eae2d2;
+      --surface: #fffdf8;
+      --ink: #1e1a16;
+      --muted: #675e52;
+      --rule: #cfc4b0;
+      --red: #c4281c;
+      --green: #246144;
+      --amber: #c27d14;
+      --serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background-color: var(--paper);
+      background-image: radial-gradient(rgba(30, 26, 22, 0.06) 1px, transparent 1px);
+      background-size: 18px 18px;
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.45;
+    }
+
+    .page {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 18px 56px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-top: 3px solid var(--ink);
+      border-bottom: 1.5px solid var(--ink);
+      padding: 12px 0;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(26px, 4vw, 38px);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    h1 em { color: var(--red); font-style: italic; }
+
+    .tagline {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .stamp {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--red);
+      border: 1.5px solid var(--red);
+      padding: 3px 9px;
+      transform: rotate(-2deg);
+    }
+
+    /* Compact odometer strip */
+    .odo {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      background: var(--ink);
+      color: var(--paper);
+      border: 2px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--red);
+      margin-bottom: 18px;
+    }
+
+    .odo-cell {
+      padding: 10px 14px;
+      border-right: 1px solid #3f3830;
+    }
+    .odo-cell:last-child { border-right: 0; }
+    .odo-val { font-family: var(--mono); font-size: 22px; font-weight: 700; line-height: 1.1; }
+    .odo-lbl { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #c7bba7; margin-top: 3px; }
+
+    /* Exhibit cards */
+    .exhibit {
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+
+    .ex-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--rule);
+    }
+
+    .ex-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ex-head h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 20px;
+      letter-spacing: -0.01em;
+    }
+
+    .info-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--muted);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: help;
+      position: relative;
+    }
+
+    .info-dot:hover::after {
+      content: attr(data-tip);
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 8px);
+      transform: translateX(-50%);
+      width: 240px;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--sans);
+      font-size: 11.5px;
+      font-weight: 400;
+      line-height: 1.35;
+      padding: 7px 10px;
+      z-index: 50;
+      pointer-events: none;
+      box-shadow: 3px 3px 0 var(--red);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tabs {
+      display: inline-flex;
+      border: 1.5px solid var(--ink);
+      background: var(--paper);
+    }
+
+    .tabs button {
+      border: 0;
+      border-right: 1.5px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+    .tabs button:last-child { border-right: 0; }
+    .tabs button.active { background: var(--ink); color: var(--surface); }
+
+    select {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border: 1.5px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    /* Car SVG Canvas */
+    .car-stage {
+      background-color: #ebe4d5;
+      background-image:
+        linear-gradient(to right, rgba(30,26,22,0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30,26,22,0.06) 1px, transparent 1px);
+      background-size: 26px 26px;
+      border: 1.5px solid var(--ink);
+      padding: 12px;
+      position: relative;
+    }
+
+    svg#car-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-height: 390px;
+    }
+
+    .car-zone {
+      cursor: pointer;
+      transition: opacity 0.15s, stroke-width 0.15s, fill 0.25s;
+    }
+
+    .car-zone:hover {
+      stroke-width: 3.2;
+      filter: brightness(0.95);
+    }
+
+    .zone-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      fill: #1e1a16;
+      pointer-events: none;
+    }
+
+    .zone-sub {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      fill: #3d352d;
+      pointer-events: none;
+    }
+
+    .scale-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .grad-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grad {
+      width: 150px;
+      height: 11px;
+      border: 1px solid var(--ink);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+
+    .scatter-wrap svg, .hist-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Compact color matrix */
+    .matrix {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    .matrix th, .matrix td {
+      border: 1.5px solid var(--ink);
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .matrix th {
+      background: var(--paper);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* Compact why strip */
+    .pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .why-chip {
+      border: 1.5px solid var(--ink);
+      background: var(--paper);
+      padding: 6px 10px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+    }
+    .why-chip b { color: var(--red); }
+
+    /* Clippings */
+    .clippings {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+    }
+    .clip {
+      border: 1.5px solid var(--ink);
+      background: var(--paper);
+      padding: 11px 13px;
+      font-size: 13px;
+    }
+    .clip-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      border-bottom: 1px dashed var(--rule);
+      padding-bottom: 5px;
+    }
+    .clip p {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    .badge {
+      padding: 1px 6px;
+      font-weight: 700;
+      border: 1px solid;
+      text-transform: uppercase;
+      font-size: 9.5px;
+    }
+    .badge.pos { color: var(--green); border-color: var(--green); background: #e6f2ec; }
+    .badge.neg { color: var(--red); border-color: var(--red); background: #faeae8; }
+    .badge.neu { color: #574f45; border-color: #7c7265; background: #ede6d6; }
+
+    /* Tooltip */
+    #tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: var(--ink);
+      color: var(--paper);
+      border: 1.5px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--red);
+      padding: 9px 12px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      line-height: 1.45;
+      max-width: 240px;
+      z-index: 100;
+      display: none;
+    }
+    #tooltip strong {
+      display: block;
+      font-family: var(--serif);
+      font-size: 14.5px;
+      margin-bottom: 3px;
+      color: #fffdf8;
+    }
+
+    footer {
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <div>
+        <h1>Mahindra Review <em>Anatomy</em></h1>
+        <p class="tagline">Interactive VADER sentiment explorer across 6,226 Mahindra owner reviews from CarDekho &amp; CarWale.</p>
+      </div>
+      <div class="stamp">No License · Just Data</div>
+    </div>
+
+    <div class="odo" id="global-odo"></div>
+
+    <!-- CENTERPIECE: CAR HEATMAP -->
+    <section class="exhibit">
+      <div class="ex-head">
+        <div class="ex-title">
+          <h2>SUV Sentiment Heatmap</h2>
+          <span class="info-dot" data-tip="Each part of the SUV maps to reviews mentioning that topic. Hover any zone for exact counts & VADER scores.">i</span>
+        </div>
+        <div class="controls">
+          <div class="tabs" id="ds-toggle">
+            <button data-ds="both" class="active">Both</button>
+            <button data-ds="cardekho">CarDekho</button>
+            <button data-ds="carwale">CarWale</button>
+          </div>
+          <select id="model-select" aria-label="Select model"></select>
+          <div class="tabs" id="mode-toggle">
+            <button data-mode="neg" class="active">% Complaints</button>
+            <button data-mode="avg">Avg Mood</button>
+            <button data-mode="count">Mentions</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="car-stage">
+        <svg id="car-svg" viewBox="0 0 920 390" role="img" aria-label="Interactive Mahindra SUV sentiment heatmap">
+          <!-- Ground line -->
+          <line x1="60" y1="316" x2="860" y2="316" stroke="#1e1a16" stroke-width="2" stroke-dasharray="6 5" opacity="0.45"/>
+
+          <!-- Floating badge 1: Price & Value -->
+          <g class="car-zone-group">
+            <rect id="z-price" class="car-zone" data-topic="Price & Value" x="70" y="34" width="165" height="62" rx="4" stroke="#1e1a16" stroke-width="2"/>
+            <text x="152" y="59" text-anchor="middle" class="zone-label">PRICE &amp; VALUE</text>
+            <text id="l-price" x="152" y="77" text-anchor="middle" class="zone-sub">—</text>
+            <line x1="200" y1="96" x2="255" y2="146" stroke="#1e1a16" stroke-width="1.5" stroke-dasharray="4 3"/>
+          </g>
+
+          <!-- Floating badge 2: Service & Maintenance -->
+          <g class="car-zone-group">
+            <rect id="z-service" class="car-zone" data-topic="Service & Maintenance" x="685" y="34" width="175" height="62" rx="4" stroke="#1e1a16" stroke-width="2"/>
+            <text x="772" y="59" text-anchor="middle" class="zone-label">SERVICE &amp; DEALER</text>
+            <text id="l-service" x="772" y="77" text-anchor="middle" class="zone-sub">—</text>
+            <line x1="720" y1="96" x2="660" y2="152" stroke="#1e1a16" stroke-width="1.5" stroke-dasharray="4 3"/>
+          </g>
+
+          <!-- Rear Spare Wheel -> Looks / Design accent (non-interactive silhouette) -->
+          <rect x="752" y="176" width="28" height="84" rx="6" fill="#2c2620" stroke="#1e1a16" stroke-width="2"/>
+
+          <!-- Body Shell / Frame -> Safety & Build -->
+          <path id="z-safety" class="car-zone" data-topic="Safety & Build"
+            d="M150,264 L150,210 Q152,190 175,184 L290,176 L355,108 Q364,98 380,98 L705,98 Q730,98 738,120 L752,188 L752,264 Z"
+            stroke="#1e1a16" stroke-width="2.5"/>
+
+          <!-- Hood / Engine Bay -> Engine & Power -->
+          <path id="z-engine" class="car-zone" data-topic="Engine & Power"
+            d="M156,198 Q162,186 178,184 L294,176 L294,256 L156,256 Z"
+            stroke="#1e1a16" stroke-width="2"/>
+
+          <!-- Front Grille & Headlight -> Looks & Design -->
+          <path id="z-looks" class="car-zone" data-topic="Looks & Design"
+            d="M132,202 Q132,190 144,188 L164,188 L164,258 L138,258 Q132,258 132,248 Z"
+            stroke="#1e1a16" stroke-width="2"/>
+          <!-- Grille slats -->
+          <line x1="142" y1="202" x2="142" y2="232" stroke="#1e1a16" stroke-width="1.5" opacity="0.5"/>
+          <line x1="149" y1="202" x2="149" y2="232" stroke="#1e1a16" stroke-width="1.5" opacity="0.5"/>
+          <line x1="156" y1="202" x2="156" y2="232" stroke="#1e1a16" stroke-width="1.5" opacity="0.5"/>
+
+          <!-- Cabin / Windows -> Comfort & Space -->
+          <path id="z-comfort" class="car-zone" data-topic="Comfort & Space"
+            d="M326,174 L374,116 Q380,109 392,109 L562,109 L562,174 Z"
+            stroke="#1e1a16" stroke-width="2"/>
+
+          <!-- Rear Cabin / Dash & Infotainment -> Features & Tech -->
+          <path id="z-features" class="car-zone" data-topic="Features & Tech"
+            d="M570,109 L702,109 Q718,109 723,124 L734,174 L570,174 Z"
+            stroke="#1e1a16" stroke-width="2"/>
+
+          <!-- Fuel Cap / Rear Quarter -> Mileage -->
+          <rect id="z-mileage" class="car-zone" data-topic="Mileage"
+            x="612" y="186" width="122" height="66" rx="4" stroke="#1e1a16" stroke-width="2"/>
+          <!-- tiny fuel icon -->
+          <circle cx="673" cy="204" r="6" fill="none" stroke="#1e1a16" stroke-width="1.5" opacity="0.55"/>
+
+          <!-- Door / Mid Chassis Label for Safety & Build -->
+          <text x="454" y="218" text-anchor="middle" class="zone-label">SAFETY &amp; BUILD</text>
+          <text id="l-safety" x="454" y="234" text-anchor="middle" class="zone-sub">—</text>
+
+          <!-- Labels inside zones -->
+          <text x="225" y="217" text-anchor="middle" class="zone-label">ENGINE</text>
+          <text id="l-engine" x="225" y="233" text-anchor="middle" class="zone-sub">—</text>
+
+          <text x="456" y="140" text-anchor="middle" class="zone-label">COMFORT &amp; SPACE</text>
+          <text id="l-comfort" x="456" y="156" text-anchor="middle" class="zone-sub">—</text>
+
+          <text x="650" y="140" text-anchor="middle" class="zone-label">FEATURES</text>
+          <text id="l-features" x="650" y="156" text-anchor="middle" class="zone-sub">—</text>
+
+          <text x="673" y="226" text-anchor="middle" class="zone-label">MILEAGE</text>
+          <text id="l-mileage" x="673" y="241" text-anchor="middle" class="zone-sub">—</text>
+
+          <!-- Looks callout -->
+          <line x1="132" y1="224" x2="88" y2="224" stroke="#1e1a16" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <text x="82" y="221" text-anchor="end" class="zone-label">LOOKS</text>
+          <text id="l-looks" x="82" y="235" text-anchor="end" class="zone-sub">—</text>
+
+          <!-- Underbody Bar -> Off-Road -->
+          <rect id="z-offroad" class="car-zone" data-topic="Off-Road"
+            x="338" y="274" width="244" height="32" rx="4" stroke="#1e1a16" stroke-width="2"/>
+          <text x="460" y="289" text-anchor="middle" class="zone-label">OFF-ROAD &amp; CLEARANCE</text>
+          <text id="l-offroad" x="460" y="302" text-anchor="middle" class="zone-sub">—</text>
+
+          <!-- Front Wheel -> Suspension & Brakes -->
+          <g class="car-zone-group">
+            <circle cx="268" cy="274" r="44" fill="#2c2620" stroke="#1e1a16" stroke-width="2.5"/>
+            <circle id="z-susp-f" class="car-zone" data-topic="Suspension & Brakes" cx="268" cy="274" r="27" stroke="#1e1a16" stroke-width="2"/>
+            <circle cx="268" cy="274" r="7" fill="#1e1a16"/>
+          </g>
+
+          <!-- Rear Wheel -> Suspension & Brakes -->
+          <g class="car-zone-group">
+            <circle cx="652" cy="274" r="44" fill="#2c2620" stroke="#1e1a16" stroke-width="2.5"/>
+            <circle id="z-susp-r" class="car-zone" data-topic="Suspension & Brakes" cx="652" cy="274" r="27" stroke="#1e1a16" stroke-width="2"/>
+            <circle cx="652" cy="274" r="7" fill="#1e1a16"/>
+          </g>
+
+          <!-- Wheel label -->
+          <text x="268" y="346" text-anchor="middle" class="zone-label">SUSPENSION &amp; BRAKES</text>
+          <text id="l-susp" x="268" y="362" text-anchor="middle" class="zone-sub">—</text>
+          <line x1="268" y1="318" x2="268" y2="332" stroke="#1e1a16" stroke-width="1.5"/>
+          <line x1="652" y1="318" x2="652" y2="332" stroke="#1e1a16" stroke-width="1.5"/>
+          <text x="652" y="346" text-anchor="middle" class="zone-label">SUSPENSION &amp; BRAKES</text>
+          <text id="l-susp-r" x="652" y="362" text-anchor="middle" class="zone-sub">—</text>
+        </svg>
+      </div>
+
+      <div class="scale-bar">
+        <span id="selection-summary">Showing all 6,226 non-empty reviews</span>
+        <div class="grad-wrap">
+          <span id="scale-min">Low</span>
+          <div class="grad" id="scale-grad"></div>
+          <span id="scale-max">High</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROW 2: SCATTER + COMPOUND HISTOGRAM -->
+    <div class="grid-2">
+      <section class="exhibit" style="margin-bottom:18px;">
+        <div class="ex-head">
+          <div class="ex-title">
+            <h2>Stars vs. VADER Mood</h2>
+            <span class="info-dot" data-tip="X = avg star rating, Y = avg VADER compound score, bubble size = review count. Click any bubble to filter the SUV heatmap above.">i</span>
+          </div>
+        </div>
+        <div class="scatter-wrap" id="scatter-box"></div>
+      </section>
+
+      <section class="exhibit" style="margin-bottom:18px;">
+        <div class="ex-head">
+          <div class="ex-title">
+            <h2>Sentiment Distribution</h2>
+            <span class="info-dot" data-tip="All 6,226 non-empty reviews binned by VADER compound score from -1.0 (very negative) to +1.0 (very positive).">i</span>
+          </div>
+        </div>
+        <div class="hist-wrap" id="hist-box"></div>
+        <table class="matrix" id="matrix-table"></table>
+      </section>
+    </div>
+
+    <!-- WHY VADER (compact strip, no essay wall) -->
+    <section class="exhibit">
+      <div class="ex-head">
+        <div class="ex-title">
+          <h2>Why VADER?</h2>
+        </div>
+        <span style="font-family:var(--mono); font-size:11px; color:var(--muted);">Raw text + compound &ge; 0.05 / &le; -0.05 (fixed 108 flipped labels from old app.py)</span>
+      </div>
+      <div class="pills-row">
+        <div class="why-chip"><b>01</b> No labeled training set needed</div>
+        <div class="why-chip"><b>02</b> Handles CAPS, !, &amp; &ldquo;not good&rdquo;</div>
+        <div class="why-chip"><b>03</b> 6,226 reviews scored in &lt; 1 sec</div>
+        <div class="why-chip"><b>04</b> Catches 5★ complaints &amp; 1★ praise</div>
+      </div>
+    </section>
+
+    <!-- SAMPLE REVIEWS -->
+    <section class="exhibit">
+      <div class="ex-head">
+        <div class="ex-title">
+          <h2>Owner Clippings</h2>
+          <span class="info-dot" data-tip="Short real reviews matching the selected site & model above.">i</span>
+        </div>
+      </div>
+      <div class="clippings" id="sample-reviews"></div>
+    </section>
+
+    <footer>
+      MahindraMRV · Offline interactive report · 4,961 CarDekho + 1,400 CarWale reviews (6,226 non-empty)
+    </footer>
+  </div>
+
+  <div id="tooltip"></div>
+
+  <script>
+    const DATA = {"datasets":{"cardekho":{"alturas-g4":{"slug":"alturas-g4","name":"Alturas G4","total":97,"non_empty":97,"empty":0,"avg_star":4.89,"avg_compound":0.74,"avg_words":36.2,"stars":[1,0,1,5,90],"sent_std":{"Positive":91,"Neutral":3,"Negative":3},"sent_orig":{"Positive":95,"Neutral":0,"Negative":2},"by_star":{"1":{"Positive":0,"Neutral":0,"Negative":1,"avg_c":-0.5,"n":1},"2":{"Positive":0,"Neutral":0,"Negative":0,"avg_c":0,"n":0},"3":{"Positive":1,"Neutral":0,"Negative":0,"avg_c":0.948,"n":1},"4":{"Positive":5,"Neutral":0,"Negative":0,"avg_c":0.841,"n":5},"5":{"Positive":85,"Neutral":3,"Negative":2,"avg_c":0.746,"n":90}},"topics":{"Mileage":{"count":10,"pos":10,"neu":0,"neg":0,"avg_c":0.888},"Engine & Power":{"count":24,"pos":22,"neu":0,"neg":2,"avg_c":0.754},"Looks & Design":{"count":23,"pos":23,"neu":0,"neg":0,"avg_c":0.863},"Comfort & Space":{"count":25,"pos":23,"neu":1,"neg":1,"avg_c":0.831},"Safety & Build":{"count":15,"pos":15,"neu":0,"neg":0,"avg_c":0.86},"Price & Value":{"count":28,"pos":26,"neu":1,"neg":1,"avg_c":0.745},"Service & Maintenance":{"count":3,"pos":2,"neu":0,"neg":1,"avg_c":0.466},"Suspension & Brakes":{"count":8,"pos":8,"neu":0,"neg":0,"avg_c":0.941},"Features & Tech":{"count":47,"pos":44,"neu":1,"neg":2,"avg_c":0.74},"Off-Road":{"count":8,"pos":7,"neu":0,"neg":1,"avg_c":0.71}},"examples":{"pos":[{"star":5,"c":0.829,"text":"Excellent superb SUV made by Mahindra but the rate is 2to 3 lakh high comparison of Fortuner engine 2800cc. I am confused to choose both of them that which SUV is best for me."},{"star":5,"c":0.852,"text":"I had a great experience with Mahindra Alturas G4. It's the best vehicle manufactured by Mahindra."},{"star":5,"c":0.765,"text":"Mahindra Alturas G4 is the value for money and the best luxury SUV in the segment."},{"star":5,"c":0.84,"text":"The car is amazing best SUV under 35 lakh rupees and Mahindra most premium car."}],"neg":[],"neu":[]}},"bolero-neo":{"slug":"bolero-neo","name":"Bolero Neo","total":22,"non_empty":22,"empty":0,"avg_star":4.05,"avg_compound":0.582,"avg_words":26.9,"stars":[1,3,1,6,11],"sent_std":{"Positive":18,"Neutral":2,"Negative":2},"sent_orig":{"Positive":17,"Neutral":2,"Negative":3},"by_star":{"1":{"Positive":0,"Neutral":1,"Negative":0,"avg_c":0.0,"n":1},"2":{"Positive":2,"Neutral":0,"Negative":1,"avg_c":0.249,"n":3},"3":{"Positive":0,"Neutral":0,"Negative":1,"avg_c":-0.526,"n":1},"4":{"Positive":6,"Neutral":0,"Negative":0,"avg_c":0.845,"n":6},"5":{"Positive":10,"Neutral":1,"Negative":0,"avg_c":0.682,"n":11}},"topics":{"Engine & Power":{"count":5,"pos":5,"neu":0,"neg":0,"avg_c":0.787},"Looks & Design":{"count":6,"pos":5,"neu":1,"neg":0,"avg_c":0.644},"Comfort & Space":{"count":5,"pos":5,"neu":0,"neg":0,"avg_c":0.806},"Safety & Build":{"count":2,"pos":2,"neu":0,"neg":0,"avg_c":0.793},"Price & Value":{"count":5,"pos":5,"neu":0,"neg":0,"avg_c":0.761},"Service & Maintenance":{"count":3,"pos":3,"neu":0,"neg":0,"avg_c":0.747},"Features & Tech":{"count":6,"pos":4,"neu":0,"neg":2,"avg_c":0.407},"Off-Road":{"count":2,"pos":2,"neu":0,"neg":0,"avg_c":0.865}},"examples":{"pos":[{"star":5,"c":0.85,"text":"Good Vehicle comfort is good but if you're paying 12lakhs and you're getting 7 seaters SUV that is good under budget, 3rd row is also spacious so don't think that 3rd row is not a useful and overall good performance."},{"star":5,"c":0.958,"text":"Awesome new bolero neo 2021 model. And very smart fiction and a very smart exterior. The maintenance is very good. I like it. Thanks, Mahindra"},{"star":5,"c":0.831,"text":"Really nice. Bolero the most trusted car is now with a new look and features. Please also launch it in the dual-tone exterior."},{"star":5,"c":0.893,"text":"This is the best off-road comfortable car for the person who can work on-sites and features also good so no problem\ud83e\udd17"}],"neg":[],"neu":[]}},"bolero":{"slug":"bolero","name":"Bolero","total":92,"non_empty":92,"empty":0,"avg_star":3.93,"avg_compound":0.67,"avg_words":32.0,"stars":[2,6,17,38,29],"sent_std":{"Positive":85,"Neutral":2,"Negative":5},"sent_orig":{"Positive":85,"Neutral":2,"Negative":5},"by_star":{"1":{"Positive":0,"Neutral":0,"Negative":2,"avg_c":-0.603,"n":2},"2":{"Positive":6,"Neutral":0,"Negative":0,"avg_c":0.429,"n":6},"3":{"Positive":13,"Neutral":2,"Negative":2,"avg_c":0.488,"n":17},"4":{"Positive":37,"Neutral":0,"Negative":1,"avg_c":0.746,"n":38},"5":{"Positive":29,"Neutral":0,"Negative":0,"avg_c":0.815,"n":29}},"topics":{"Mileage":{"count":18,"pos":16,"neu":0,"neg":2,"avg_c":0.614},"Engine & Power":{"count":27,"pos":24,"neu":1,"neg":2,"avg_c":0.632},"Looks & Design":{"count":13,"pos":13,"neu":0,"neg":0,"avg_c":0.664},"Comfort & Space":{"count":36,"pos":33,"neu":0,"neg":3,"avg_c":0.659},"Safety & Build":{"count":24,"pos":23,"neu":0,"neg":1,"avg_c":0.753},"Price & Value":{"count":20,"pos":19,"neu":0,"neg":1,"avg_c":0.727},"Service & Maintenance":{"count":16,"pos":15,"neu":0,"neg":1,"avg_c":0.734},"Suspension & Brakes":{"count":4,"pos":2,"neu":1,"neg":1,"avg_c":0.373},"Features & Tech":{"count":22,"pos":21,"neu":0,"neg":1,"avg_c":0.72},"Off-Road":{"count":8,"pos":8,"neu":0,"neg":0,"avg_c":0.702}},"examples":{"pos":[{"star":5,"c":0.831,"text":"Mahindra Bolero is very comfortable for a long ride. This is the best 7 sitting car. Very less maintenance required for this vehicle."},{"star":5,"c":0.959,"text":"My dream vehicle and best in terms of safety and comfort. A joyful ride. Vehicle for the family to celebrate every occasion together."},{"star":5,"c":0.836,"text":"Bolero one of d best car in this segment. I am having Mahindra Marshal Deluxe of 2001 model and Mahindra build-up quality is excellent."},{"star":5,"c":0.918,"text":"The new Mahindra Bolero has a very nice look, the lights and interior are so nice, exterior and front of the Bolero are so awesome."}],"neg":[{"star":1,"c":-0.325,"text":"Only 1 airbag has come at this price. No safety features available, body roll too high little bit you can turn the vehicle is disbalance"}],"neu":[{"star":3,"c":0.0,"text":"It's a power full and massive car in India... And performance is a very high and smooth driving experience..."},{"star":3,"c":0.0,"text":"Thik hai par khas nhi. Me use kar raha hu thodi chalne me khas nhi hai steering tight he gumana mushkil hota he."}]}},"kuv-100-nxt":{"slug":"kuv-100-nxt","name":"KUV100 NXT","total":182,"non_empty":182,"empty":0,"avg_star":4.26,"avg_compound":0.65,"avg_words":36.6,"stars":[8,9,15,45,105],"sent_std":{"Positive":158,"Neutral":4,"Negative":20},"sent_orig":{"Positive":159,"Neutral":3,"Negative":20},"by_star":{"1":{"Positive":5,"Neutral":1,"Negative":2,"avg_c":0.326,"n":8},"2":{"Positive":6,"Neutral":0,"Negative":3,"avg_c":0.295,"n":9},"3":{"Positive":13,"Neutral":0,"Negative":2,"avg_c":0.625,"n":15},"4":{"Positive":40,"Neutral":0,"Negative":5,"avg_c":0.641,"n":45},"5":{"Positive":94,"Neutral":3,"Negative":8,"avg_c":0.713,"n":105}},"topics":{"Mileage":{"count":69,"pos":61,"neu":0,"neg":8,"avg_c":0.684},"Engine & Power":{"count":67,"pos":58,"neu":1,"neg":8,"avg_c":0.655},"Looks & Design":{"count":37,"pos":36,"neu":0,"neg":1,"avg_c":0.82},"Comfort & Space":{"count":83,"pos":80,"neu":1,"neg":2,"avg_c":0.807},"Safety & Build":{"count":21,"pos":21,"neu":0,"neg":0,"avg_c":0.872},"Price & Value":{"count":43,"pos":38,"neu":1,"neg":4,"avg_c":0.721},"Service & Maintenance":{"count":23,"pos":19,"neu":0,"neg":4,"avg_c":0.564},"Suspension & Brakes":{"count":14,"pos":12,"neu":0,"neg":2,"avg_c":0.636},"Features & Tech":{"count":28,"pos":26,"neu":0,"neg":2,"avg_c":0.77},"Off-Road":{"count":10,"pos":9,"neu":0,"neg":1,"avg_c":0.695}},"examples":{"pos":[{"star":5,"c":0.896,"text":"Everything is awesome in this car I like very much this is a familiar car I love Mahindra vehicles."},{"star":5,"c":0.893,"text":"The pick-up is good, ground clearance is fine, road grip is awesome, the mileage is tremendous and boot space is good."},{"star":5,"c":0.84,"text":"My experience with this car is very good and this car comes with enough space and good features. Good car at this budget range."},{"star":5,"c":0.904,"text":"Mahindra KUV 100 is an amazing car with excellent features and wonderful performance. It is an extraordinary car."}],"neg":[{"star":2,"c":-0.778,"text":"I had a very worst experience with this car. The car has a lot of braking issues. The features are not at all good."},{"star":2,"c":-0.502,"text":"Very poor mileage and boot space is very small. Less maintenance cost but the engine is a bit noisy."}],"neu":[]}},"marazzo":{"slug":"marazzo","name":"Marazzo","total":297,"non_empty":297,"empty":0,"avg_star":4.62,"avg_compound":0.707,"avg_words":35.9,"stars":[11,2,12,38,234],"sent_std":{"Positive":267,"Neutral":3,"Negative":27},"sent_orig":{"Positive":273,"Neutral":3,"Negative":21},"by_star":{"1":{"Positive":7,"Neutral":0,"Negative":4,"avg_c":0.283,"n":11},"2":{"Positive":1,"Neutral":0,"Negative":1,"avg_c":-0.128,"n":2},"3":{"Positive":8,"Neutral":0,"Negative":4,"avg_c":0.375,"n":12},"4":{"Positive":34,"Neutral":0,"Negative":4,"avg_c":0.695,"n":38},"5":{"Positive":217,"Neutral":3,"Negative":14,"avg_c":0.753,"n":234}},"topics":{"Mileage":{"count":56,"pos":54,"neu":0,"neg":2,"avg_c":0.846},"Engine & Power":{"count":85,"pos":75,"neu":0,"neg":10,"avg_c":0.703},"Looks & Design":{"count":77,"pos":74,"neu":0,"neg":3,"avg_c":0.809},"Comfort & Space":{"count":149,"pos":146,"neu":0,"neg":3,"avg_c":0.855},"Safety & Build":{"count":38,"pos":36,"neu":0,"neg":2,"avg_c":0.778},"Price & Value":{"count":84,"pos":79,"neu":0,"neg":5,"avg_c":0.774},"Service & Maintenance":{"count":9,"pos":6,"neu":0,"neg":3,"avg_c":0.221},"Suspension & Brakes":{"count":39,"pos":35,"neu":0,"neg":4,"avg_c":0.768},"Features & Tech":{"count":49,"pos":48,"neu":0,"neg":1,"avg_c":0.856},"Off-Road":{"count":4,"pos":4,"neu":0,"neg":0,"avg_c":0.947}},"examples":{"pos":[{"star":5,"c":0.854,"text":"Best car, good performance, handling is also good, surrounding AC technology is different but good."},{"star":5,"c":0.898,"text":"Very comfortable car in this segment, easy and smooth in long drive with good mileage with a silent cabin and feel like a journey in an Aeroplane."},{"star":5,"c":0.961,"text":"Mahindra Marazzo fulfills all the features a car wants. Looks are dashing, superb performance, excellent comfort, and good safety. Very spacious, decent mileage. Value for money."},{"star":5,"c":0.963,"text":"Value for money and best looks comfortable. It has a good feature and spacious. It gives good mileage and it is a multi-purpose vehicle. It is best in class and silent."}],"neg":[{"star":1,"c":-0.862,"text":"Very bad experience with Mahindra Marazzo. Daily suffering some new problem with the car."},{"star":1,"c":-0.638,"text":"Worst car ever, multiple issues in the car. Please, don't buy, and the Mahindra staff also not supporting."},{"star":1,"c":-0.862,"text":"Poor service, our new vehicle 3 times break down. Very bad experience with Marazzo. The Uppal Hyderabad service center people are not able to fix the problem."},{"star":1,"c":-0.893,"text":"Very bad vehicle it, not safe, parts are not available chalti gadi mai aag lag jati hai total waste of money."}],"neu":[{"star":3,"c":-0.119,"text":"Gear lever and hand brake position are not good. Uses of the gear lever with armrest are not suitable. Hopefully, the facelift version will fix it."}]}},"scorpio-classic":{"slug":"scorpio-classic","name":"Scorpio Classic","total":28,"non_empty":28,"empty":0,"avg_star":4.43,"avg_compound":0.784,"avg_words":32.2,"stars":[0,0,1,14,13],"sent_std":{"Positive":27,"Neutral":0,"Negative":1},"sent_orig":{"Positive":27,"Neutral":0,"Negative":1},"by_star":{"1":{"Positive":0,"Neutral":0,"Negative":0,"avg_c":0,"n":0},"2":{"Positive":0,"Neutral":0,"Negative":0,"avg_c":0,"n":0},"3":{"Positive":1,"Neutral":0,"Negative":0,"avg_c":0.471,"n":1},"4":{"Positive":13,"Neutral":0,"Negative":1,"avg_c":0.708,"n":14},"5":{"Positive":13,"Neutral":0,"Negative":0,"avg_c":0.89,"n":13}},"topics":{"Mileage":{"count":6,"pos":6,"neu":0,"neg":0,"avg_c":0.925},"Engine & Power":{"count":14,"pos":14,"neu":0,"neg":0,"avg_c":0.824},"Looks & Design":{"count":12,"pos":11,"neu":0,"neg":1,"avg_c":0.709},"Comfort & Space":{"count":11,"pos":11,"neu":0,"neg":0,"avg_c":0.901},"Safety & Build":{"count":6,"pos":6,"neu":0,"neg":0,"avg_c":0.935},"Price & Value":{"count":8,"pos":8,"neu":0,"neg":0,"avg_c":0.8},"Service & Maintenance":{"count":5,"pos":5,"neu":0,"neg":0,"avg_c":0.849},"Suspension & Brakes":{"count":5,"pos":5,"neu":0,"neg":0,"avg_c":0.876},"Features & Tech":{"count":10,"pos":10,"neu":0,"neg":0,"avg_c":0.919},"Off-Road":{"count":3,"pos":3,"neu":0,"neg":0,"avg_c":0.901}},"examples":{"pos":[{"star":5,"c":0.977,"text":"Perfect car with the best looks it is a great car good in safety with amazing looks, it is a really good choice in SUV."},{"star":5,"c":0.972,"text":"This is an amazing car with awesome features and great drive quality. It has a powerful engine that is good for off-roading and overall performance is really awesome."},{"star":5,"c":0.878,"text":"The new Scorpio security is better than the previous Scorpio, and the looks too good. Its features and performance are also good."},{"star":5,"c":0.953,"text":"Very Strong and outstanding performer in all aspects. Excellent safety features, powerful vehicle, instant pick-up, spacious."}],"neg":[],"neu":[]}},"scorpio":{"slug":"scorpio","name":"Scorpio","total":1328,"non_empty":1328,"empty":0,"avg_star":4.5,"avg_compound":0.74,"avg_words":32.1,"stars":[10,22,134,285,877],"sent_std":{"Positive":1234,"Neutral":30,"Negative":64},"sent_orig":{"Positive":1249,"Neutral":18,"Negative":61},"by_star":{"1":{"Positive":6,"Neutral":2,"Negative":2,"avg_c":0.353,"n":10},"2":{"Positive":15,"Neutral":0,"Negative":7,"avg_c":0.293,"n":22},"3":{"Positive":115,"Neutral":8,"Negative":11,"avg_c":0.613,"n":134},"4":{"Positive":269,"Neutral":3,"Negative":13,"avg_c":0.759,"n":285},"5":{"Positive":829,"Neutral":17,"Negative":31,"avg_c":0.768,"n":877}},"topics":{"Mileage":{"count":213,"pos":202,"neu":4,"neg":7,"avg_c":0.809},"Engine & Power":{"count":442,"pos":418,"neu":7,"neg":17,"avg_c":0.784},"Looks & Design":{"count":389,"pos":378,"neu":2,"neg":9,"avg_c":0.801},"Comfort & Space":{"count":448,"pos":418,"neu":6,"neg":24,"avg_c":0.78},"Safety & Build":{"count":146,"pos":133,"neu":2,"neg":11,"avg_c":0.773},"Price & Value":{"count":209,"pos":192,"neu":6,"neg":11,"avg_c":0.74},"Service & Maintenance":{"count":92,"pos":81,"neu":2,"neg":9,"avg_c":0.652},"Suspension & Brakes":{"count":113,"pos":104,"neu":3,"neg":6,"avg_c":0.757},"Features & Tech":{"count":236,"pos":224,"neu":2,"neg":10,"avg_c":0.777},"Off-Road":{"count":117,"pos":113,"neu":2,"neg":2,"avg_c":0.841}},"examples":{"pos":[{"star":5,"c":0.949,"text":"Scorpio is one of the best and most high-performance super vehicle. In Mahindra we love Scorpio. It's structure and outlook make us impressed."},{"star":5,"c":0.919,"text":"Good looking Scorpio s11. India's no one SUV, good performance, best maintenance, best pic-up, and powered by mhawk engine."},{"star":5,"c":0.932,"text":"I just love this SUV, it has great power and perfect for Indian roads, Scorpio is my dream SUV."},{"star":5,"c":0.726,"text":"Best in performance, classic interior, and already driven 1 lakh kilometer still there is no engine noise, Highly satisfied with the car."}],"neg":[{"star":1,"c":-0.829,"text":"The wheel nuts of Scorpio vehicles are of very very poor quality. There is no way you can open them in case you want to change the tyre . All people report this very common problem and a serious security issue."},{"star":2,"c":-0.834,"text":"Not best but good. The back seats are not comfortable. The price is also a little bit high."},{"star":2,"c":-0.836,"text":"This car is not good it looks are really very aggressive due to its large design. This won't be suitable for city driving. Not a safe car, no safety features not recommended."},{"star":2,"c":-0.457,"text":"Scorpio a big giant from Mahindra. Love the exteriors but very poorly designed interior also the material used in the interior is very poor... for car of approx 16 lakhs..."}],"neu":[{"star":3,"c":0.075,"text":"Mahindra Scorpio is a very comfortable car. It has low cost maintenance as compare to other suv cars. When it is on the road there is no engine sound."},{"star":3,"c":0.031,"text":"Performance of the scorpio is very good. But fit and finish is very poor. Safety of the vehicle is also poor"},{"star":3,"c":0.0,"text":"For a 15 lakh price, the Mahindra Scorpio car doesn't provide a remote key. Where a 15 lakh price from another brand you gets a keyless entry, climate control, etc"},{"star":3,"c":-0.128,"text":"It has no comparison all cars fail against them love from till 2002."}]}},"thar":{"slug":"thar","name":"Thar","total":353,"non_empty":353,"empty":0,"avg_star":4.01,"avg_compound":0.706,"avg_words":35.6,"stars":[4,9,66,173,101],"sent_std":{"Positive":313,"Neutral":16,"Negative":24},"sent_orig":{"Positive":318,"Neutral":10,"Negative":25},"by_star":{"1":{"Positive":2,"Neutral":0,"Negative":2,"avg_c":0.056,"n":4},"2":{"Positive":4,"Neutral":2,"Negative":3,"avg_c":0.046,"n":9},"3":{"Positive":50,"Neutral":3,"Negative":13,"avg_c":0.47,"n":66},"4":{"Positive":161,"Neutral":6,"Negative":6,"avg_c":0.776,"n":173},"5":{"Positive":96,"Neutral":5,"Negative":0,"avg_c":0.823,"n":101}},"topics":{"Mileage":{"count":69,"pos":61,"neu":1,"neg":7,"avg_c":0.703},"Engine & Power":{"count":130,"pos":124,"neu":1,"neg":5,"avg_c":0.799},"Looks & Design":{"count":130,"pos":122,"neu":4,"neg":4,"avg_c":0.786},"Comfort & Space":{"count":143,"pos":130,"neu":3,"neg":10,"avg_c":0.741},"Safety & Build":{"count":44,"pos":44,"neu":0,"neg":0,"avg_c":0.877},"Price & Value":{"count":85,"pos":77,"neu":2,"neg":6,"avg_c":0.719},"Service & Maintenance":{"count":26,"pos":23,"neu":0,"neg":3,"avg_c":0.687},"Suspension & Brakes":{"count":29,"pos":27,"neu":0,"neg":2,"avg_c":0.755},"Features & Tech":{"count":51,"pos":47,"neu":1,"neg":3,"avg_c":0.773},"Off-Road":{"count":79,"pos":76,"neu":1,"neg":2,"avg_c":0.81}},"examples":{"pos":[{"star":5,"c":0.954,"text":"It is an excellent product with good suspension, average mileage, and good AC, but definitely need some more comfort like an armrest, electric steering, a metal top."},{"star":5,"c":0.818,"text":"This is the best car for off-roading, it has a 4*4 drive type, it is comfortable for long driving and it is a budget-friendly car."},{"star":5,"c":0.936,"text":"Nice features, great pickup and good ground clearance. It's an amazing car for off-roading and good speed. No other car can beat Thar."},{"star":5,"c":0.98,"text":"Great car. The best car with the best design. I love Mahindra Thar. It's a really amazing car with great performance."}],"neg":[{"star":2,"c":-0.84,"text":"It's a waste of money with poor interior design, which is not practical at all. It doesn't have sufficient seating capacity. The sound quality is poor too."},{"star":2,"c":-0.585,"text":"Too much poor Interior, Totally substandard rubber lining, Water leakage from hard top roof, windscreen, door gaps. Water retention on the roof. Totally failure of Mahondra's on Interior and comfort for this price range."},{"star":2,"c":-0.832,"text":"Thar is a good car, but engine wise power is low, no pick up and mileage is low, around 15 to 16 km/lit. And door quality is low, and the seats are hard and not comfortable,"}],"neu":[{"star":3,"c":0.0,"text":"The price of this one is too high while checking on others, I think for this price we can go for other options."},{"star":3,"c":0.122,"text":"The rate is too high. You have to spend more than 10 lakh for this car which is not very good at a comfort level. Good if it is below 10 lack ie 4*4 LX variant Deisel at least."},{"star":3,"c":-0.13,"text":"The new Thar has improved however still not to my satisfaction. Reasons 1. The fixed window for the backseat. 2. No 4 door variant and lack of boot space. Therefore not so convenient for a family adventure or for rural folks."}]}},"xuv300":{"slug":"xuv300","name":"XUV300","total":2137,"non_empty":2137,"empty":0,"avg_star":4.55,"avg_compound":0.712,"avg_words":26.2,"stars":[54,35,91,456,1501],"sent_std":{"Positive":1992,"Neutral":39,"Negative":106},"sent_orig":{"Positive":2008,"Neutral":30,"Negative":99},"by_star":{"1":{"Positive":26,"Neutral":5,"Negative":23,"avg_c":0.117,"n":54},"2":{"Positive":21,"Neutral":4,"Negative":10,"avg_c":0.217,"n":35},"3":{"Positive":76,"Neutral":2,"Negative":13,"avg_c":0.512,"n":91},"4":{"Positive":427,"Neutral":6,"Negative":23,"avg_c":0.711,"n":456},"5":{"Positive":1442,"Neutral":22,"Negative":37,"avg_c":0.758,"n":1501}},"topics":{"Mileage":{"count":185,"pos":175,"neu":1,"neg":9,"avg_c":0.766},"Engine & Power":{"count":535,"pos":508,"neu":8,"neg":19,"avg_c":0.775},"Looks & Design":{"count":622,"pos":608,"neu":6,"neg":8,"avg_c":0.806},"Comfort & Space":{"count":546,"pos":510,"neu":3,"neg":33,"avg_c":0.746},"Safety & Build":{"count":347,"pos":341,"neu":2,"neg":4,"avg_c":0.823},"Price & Value":{"count":481,"pos":444,"neu":12,"neg":25,"avg_c":0.691},"Service & Maintenance":{"count":69,"pos":53,"neu":3,"neg":13,"avg_c":0.545},"Suspension & Brakes":{"count":131,"pos":122,"neu":1,"neg":8,"avg_c":0.727},"Features & Tech":{"count":779,"pos":737,"neu":12,"neg":30,"avg_c":0.741},"Off-Road":{"count":62,"pos":53,"neu":1,"neg":8,"avg_c":0.632}},"examples":{"pos":[{"star":5,"c":0.94,"text":"Good car and it is very comfortable with amazing colour and awesome mileage."},{"star":5,"c":0.869,"text":"Best and comfortable, nice car for Indian roads rough and tough."},{"star":5,"c":0.965,"text":"This is the best car in this segment and features are good and so many safety features in the car. The driving experience is good. The interior coleta of material is good in this car the best is a sunroof."},{"star":5,"c":0.917,"text":"Beat SUV and a good family car as well. Good mileage and safety features are also very good with high performance."}],"neg":[{"star":1,"c":-0.91,"text":"The new car Xuv 300. Engine and turbo failed within 1year from the day of purchase and the company is not replacing the car. Worst car and worst experience from the Mahindra company."},{"star":1,"c":-0.895,"text":"This car is very bad performance. And the company does give no warranty. I bought XUV300 W8 after 7 months engine seized. Due to servicing fault. I am only crying after buying this car."},{"star":1,"c":-0.877,"text":"The alloy wheel was broken within 1000 km driver and the service was very pathetic. Stuck at a remote location and support was very poor."},{"star":1,"c":-0.475,"text":"I bought Mahindra XUV 300 on 9/9/2019 and within a month it broke down turbocharger is completely broken and the car can't even move. Dealer is repairing it and in a month I am a proud owner of an opened engine car."}],"neu":[{"star":3,"c":0.0,"text":"I bought Mahindra XUV 300 one month back and today I got the ABS indicator light! In one month a technical malfunction."},{"star":3,"c":0.128,"text":"Amongst all SUVs, this one is pretty smooth and fast. It's not that comfortable as I expected."},{"star":3,"c":0.1,"text":"I like its settings and new options. However, I don't like its style."},{"star":3,"c":0.013,"text":"Mahindra XUV300 is looking like a good muscular car, but the price is a bit high. Car prices can go low for brand betterment."}]}},"xuv400-ev":{"slug":"xuv400-ev","name":"XUV400 EV","total":20,"non_empty":20,"empty":0,"avg_star":4.3,"avg_compound":0.68,"avg_words":42.5,"stars":[0,0,2,10,8],"sent_std":{"Positive":18,"Neutral":2,"Negative":0},"sent_orig":{"Positive":18,"Neutral":2,"Negative":0},"by_star":{"1":{"Positive":0,"Neutral":0,"Negative":0,"avg_c":0,"n":0},"2":{"Positive":0,"Neutral":0,"Negative":0,"avg_c":0,"n":0},"3":{"Positive":2,"Neutral":0,"Negative":0,"avg_c":0.851,"n":2},"4":{"Positive":8,"Neutral":2,"Negative":0,"avg_c":0.551,"n":10},"5":{"Positive":8,"Neutral":0,"Negative":0,"avg_c":0.797,"n":8}},"topics":{"Mileage":{"count":2,"pos":2,"neu":0,"neg":0,"avg_c":0.801},"Engine & Power":{"count":2,"pos":2,"neu":0,"neg":0,"avg_c":0.779},"Looks & Design":{"count":14,"pos":14,"neu":0,"neg":0,"avg_c":0.778},"Comfort & Space":{"count":4,"pos":4,"neu":0,"neg":0,"avg_c":0.893},"Safety & Build":{"count":5,"pos":5,"neu":0,"neg":0,"avg_c":0.922},"Price & Value":{"count":5,"pos":5,"neu":0,"neg":0,"avg_c":0.604},"Service & Maintenance":{"count":1,"pos":1,"neu":0,"neg":0,"avg_c":0.953},"Suspension & Brakes":{"count":1,"pos":1,"neu":0,"neg":0,"avg_c":0.968},"Features & Tech":{"count":8,"pos":8,"neu":0,"neg":0,"avg_c":0.792}},"examples":{"pos":[{"star":5,"c":0.791,"text":"Nice car for the Indian market. In terms of safety, price and design, and value for money too. It will work as a revolution in the EV segment."},{"star":5,"c":0.801,"text":"Very good car to go within the electric area. As always they are giving the most desirable option to there end customers."},{"star":5,"c":0.844,"text":"Good car and comfortable. The has good interior and exterior"},{"star":5,"c":0.962,"text":"A good electric car made and manufactured by an Indian company Proud to have a car and company like this in future at our country The last features offered by car are mind-blowing and it can win the heart of all people Proud to be an Indian"}],"neg":[],"neu":[]}},"xuv700":{"slug":"xuv700","name":"XUV700","total":405,"non_empty":405,"empty":0,"avg_star":4.25,"avg_compound":0.773,"avg_words":33.7,"stars":[5,5,43,182,170],"sent_std":{"Positive":379,"Neutral":7,"Negative":19},"sent_orig":{"Positive":387,"Neutral":5,"Negative":13},"by_star":{"1":{"Positive":0,"Neutral":0,"Negative":5,"avg_c":-0.407,"n":5},"2":{"Positive":3,"Neutral":0,"Negative":2,"avg_c":0.028,"n":5},"3":{"Positive":36,"Neutral":3,"Negative":4,"avg_c":0.602,"n":43},"4":{"Positive":173,"Neutral":3,"Negative":6,"avg_c":0.802,"n":182},"5":{"Positive":167,"Neutral":1,"Negative":2,"avg_c":0.841,"n":170}},"topics":{"Mileage":{"count":88,"pos":78,"neu":2,"neg":8,"avg_c":0.706},"Engine & Power":{"count":146,"pos":136,"neu":2,"neg":8,"avg_c":0.796},"Looks & Design":{"count":162,"pos":157,"neu":2,"neg":3,"avg_c":0.825},"Comfort & Space":{"count":154,"pos":151,"neu":0,"neg":3,"avg_c":0.841},"Safety & Build":{"count":126,"pos":125,"neu":0,"neg":1,"avg_c":0.864},"Price & Value":{"count":123,"pos":116,"neu":1,"neg":6,"avg_c":0.757},"Service & Maintenance":{"count":17,"pos":15,"neu":0,"neg":2,"avg_c":0.634},"Suspension & Brakes":{"count":19,"pos":18,"neu":0,"neg":1,"avg_c":0.842},"Features & Tech":{"count":233,"pos":221,"neu":5,"neg":7,"avg_c":0.8},"Off-Road":{"count":10,"pos":10,"neu":0,"neg":0,"avg_c":0.884}},"examples":{"pos":[{"star":5,"c":0.926,"text":"Mahindra Xuv 700 is a best seller car. The performance of the car is very good. The look of this car is very good. Its all features are also Good."},{"star":5,"c":0.844,"text":"The XUV 700 is a comfortable car for the family, and it has good features with automatic transmission, steering control is also good."},{"star":5,"c":0.743,"text":"Amazing car with execellant comfort level, functionality, looks and performance."},{"star":5,"c":0.818,"text":"The overall experience of Mahindra XUV 700 is excellent. The mileage is amazing, premium quality, maintenance cost is minimum and the foremost is features and engine power is breaking all records."}],"neg":[{"star":1,"c":-0.361,"text":"I have XUV500 top mode and believe me. It's competing for failure cars when we talk about the quality of sensors related to features. Features are just shown case."},{"star":2,"c":-0.883,"text":"Vehicle as such is very good for the cost. I have used it for 1lac plus Kms. But maintenance to worst, servicing is bad."}],"neu":[{"star":3,"c":0.0,"text":"It's too early to comment. Performance can only be judged after people drive it for some time. Mahindra has not disclosed all the features esp mileage as of now. We should wait &amp; watch."}]}}},"carwale":{"alturas-g4":{"slug":"alturas-g4","name":"Alturas G4","total":97,"non_empty":88,"empty":9,"avg_star":4.55,"avg_compound":0.841,"avg_words":83.8,"stars":[1,5,7,11,73],"sent_std":{"Positive":86,"Neutral":0,"Negative":2},"sent_orig":{"Positive":85,"Neutral":0,"Negative":3},"by_star":{"1":{"Positive":0,"Neutral":0,"Negative":1,"avg_c":-0.183,"n":1},"2":{"Positive":5,"Neutral":0,"Negative":0,"avg_c":0.904,"n":5},"3":{"Positive":7,"Neutral":0,"Negative":0,"avg_c":0.853,"n":7},"4":{"Positive":11,"Neutral":0,"Negative":0,"avg_c":0.894,"n":11},"5":{"Positive":63,"Neutral":0,"Negative":1,"avg_c":0.841,"n":64}},"topics":{"Mileage":{"count":12,"pos":12,"neu":0,"neg":0,"avg_c":0.968},"Engine & Power":{"count":34,"pos":34,"neu":0,"neg":0,"avg_c":0.922},"Looks & Design":{"count":32,"pos":31,"neu":0,"neg":1,"avg_c":0.874},"Comfort & Space":{"count":45,"pos":44,"neu":0,"neg":1,"avg_c":0.855},"Safety & Build":{"count":17,"pos":17,"neu":0,"neg":0,"avg_c":0.847},"Price & Value":{"count":48,"pos":47,"neu":0,"neg":1,"avg_c":0.863},"Service & Maintenance":{"count":19,"pos":19,"neu":0,"neg":0,"avg_c":0.944},"Suspension & Brakes":{"count":16,"pos":16,"neu":0,"neg":0,"avg_c":0.892},"Features & Tech":{"count":46,"pos":46,"neu":0,"neg":0,"avg_c":0.87},"Off-Road":{"count":19,"pos":19,"neu":0,"neg":0,"avg_c":0.833}},"examples":{"pos":[{"star":5,"c":0.975,"text":"It's just amazing car with very good comfort mileage looks power size of car everything is just amazing thanks Mahindra for this amazing car it's far far better than Fortuner... Alturas is very underrated car people should purchase this..."},{"star":5,"c":0.813,"text":"Value for money with strong presence as compared to rivals. Mahindra should market this big giant and it will definitely cover the endeavors absence. New logo and change with front grill along with tech features come soon."},{"star":5,"c":0.988,"text":"1.buying experience is quite good 2.interior quality is best under ratted but best in segment 3.looks are best alloys are too beautiful 4.servicing is too good, maintenance is also best."},{"star":5,"c":0.971,"text":"Nice car value for money very much comfortable and have all features and premium Interior with Quilted covers and very powerful engine and best value for money car Mahindra is best."}],"neg":[],"neu":[]}},"bolero-neo":{"slug":"bolero-neo","name":"Bolero Neo","total":10,"non_empty":10,"empty":0,"avg_star":4.4,"avg_compound":0.844,"avg_words":48.8,"stars":[0,0,1,4,5],"sent_std":{"Positive":10,"Neutral":0,"Negative":0},"sent_orig":{"Positive":10,"Neutral":0,"Negative":0},"by_star":{"1":{"Positive":0,"Neutral":0,"Negative":0,"avg_c":0,"n":0},"2":{"Positive":0,"Neutral":0,"Negative":0,"avg_c":0,"n":0},"3":{"Positive":1,"Neutral":0,"Negative":0,"avg_c":0.959,"n":1},"4":{"Positive":4,"Neutral":0,"Negative":0,"avg_c":0.839,"n":4},"5":{"Positive":5,"Neutral":0,"Negative":0,"avg_c":0.824,"n":5}},"topics":{"Mileage":{"count":5,"pos":5,"neu":0,"neg":0,"avg_c":0.959},"Engine & Power":{"count":6,"pos":6,"neu":0,"neg":0,"avg_c":0.909},"Looks & Design":{"count":6,"pos":6,"neu":0,"neg":0,"avg_c":0.769},"Comfort & Space":{"count":6,"pos":6,"neu":0,"neg":0,"avg_c":0.946},"Safety & Build":{"count":1,"pos":1,"neu":0,"neg":0,"avg_c":0.985},"Price & Value":{"count":7,"pos":7,"neu":0,"neg":0,"avg_c":0.789},"Service & Maintenance":{"count":1,"pos":1,"neu":0,"neg":0,"avg_c":0.66},"Features & Tech":{"count":4,"pos":4,"neu":0,"neg":0,"avg_c":0.771}},"examples":{"pos":[{"star":5,"c":0.94,"text":"Reliable and value for money very good and comfortable car, Powerful Torque Engine, Excellent mileage."}],"neg":[],"neu":[]}},"bolero":{"slug":"bolero","name":"Bolero","total":15,"non_empty":15,"empty":0,"avg_star":4.33,"avg_compound":0.834,"avg_words":43.5,"stars":[0,1,1,5,8],"sent_std":{"Positive":15,"Neutral":0,"Negative":0},"sent_orig":{"Positive":15,"Neutral":0,"Negative":0},"by_star":{"1":{"Positive":0,"Neutral":0,"Negative":0,"avg_c":0,"n":0},"2":{"Positive":1,"Neutral":0,"Negative":0,"avg_c":0.585,"n":1},"3":{"Positive":1,"Neutral":0,"Negative":0,"avg_c":0.585,"n":1},"4":{"Positive":5,"Neutral":0,"Negative":0,"avg_c":0.886,"n":5},"5":{"Positive":8,"Neutral":0,"Negative":0,"avg_c":0.863,"n":8}},"topics":{"Mileage":{"count":2,"pos":2,"neu":0,"neg":0,"avg_c":0.764},"Engine & Power":{"count":3,"pos":3,"neu":0,"neg":0,"avg_c":0.657},"Looks & Design":{"count":6,"pos":6,"neu":0,"neg":0,"avg_c":0.872},"Comfort & Space":{"count":8,"pos":8,"neu":0,"neg":0,"avg_c":0.792},"Safety & Build":{"count":3,"pos":3,"neu":0,"neg":0,"avg_c":0.776},"Price & Value":{"count":7,"pos":7,"neu":0,"neg":0,"avg_c":0.769},"Service & Maintenance":{"count":4,"pos":4,"neu":0,"neg":0,"avg_c":0.768},"Suspension & Brakes":{"count":1,"pos":1,"neu":0,"neg":0,"avg_c":0.923},"Features & Tech":{"count":7,"pos":7,"neu":0,"neg":0,"avg_c":0.872},"Off-Road":{"count":3,"pos":3,"neu":0,"neg":0,"avg_c":0.657}},"examples":{"pos":[{"star":5,"c":0.888,"text":"Good drive and control, very good look. I like this car. Good colour options."},{"star":5,"c":0.836,"text":"I want to buy b4 variant .it looks fabulous . I have never seen such type of suv of other brand. Also feeling excellent while driving."},{"star":5,"c":0.964,"text":"It is my favorite car while driving I feel very comfortable awesome and off-roading with this car is unbelievable. Bolero looks very nice in this segment Really Mahindra was providing the best vehicle to citizens of India"},{"star":5,"c":0.942,"text":"Nice prices to value it is helpful to checking all features and price it is wonderful application using to all the subscription it works best."}],"neg":[],"neu":[]}},"kuv100-nxt":{"slug":"kuv100-nxt","name":"KUV100 NXT","total":174,"non_empty":163,"empty":11,"avg_star":3.78,"avg_compound":0.575,"avg_words":70.8,"stars":[24,7,25,46,72],"sent_std":{"Positive":130,"Neutral":4,"Negative":29},"sent_orig":{"Positive":131,"Neutral":2,"Negative":30},"by_star":{"1":{"Positive":5,"Neutral":1,"Negative":18,"avg_c":-0.447,"n":24},"2":{"Positive":4,"Neutral":0,"Negative":3,"avg_c":0.11,"n":7},"3":{"Positive":18,"Neutral":1,"Negative":6,"avg_c":0.494,"n":25},"4":{"Positive":40,"Neutral":2,"Negative":1,"avg_c":0.804,"n":43},"5":{"Positive":63,"Neutral":0,"Negative":1,"avg_c":0.886,"n":64}},"topics":{"Mileage":{"count":61,"pos":52,"neu":0,"neg":9,"avg_c":0.654},"Engine & Power":{"count":66,"pos":52,"neu":2,"neg":12,"avg_c":0.587},"Looks & Design":{"count":65,"pos":59,"neu":0,"neg":6,"avg_c":0.751},"Comfort & Space":{"count":78,"pos":71,"neu":1,"neg":6,"avg_c":0.74},"Safety & Build":{"count":19,"pos":19,"neu":0,"neg":0,"avg_c":0.949},"Price & Value":{"count":56,"pos":47,"neu":2,"neg":7,"avg_c":0.678},"Service & Maintenance":{"count":59,"pos":42,"neu":1,"neg":16,"avg_c":0.461},"Suspension & Brakes":{"count":29,"pos":21,"neu":1,"neg":7,"avg_c":0.526},"Features & Tech":{"count":25,"pos":24,"neu":1,"neg":0,"avg_c":0.855},"Off-Road":{"count":6,"pos":6,"neu":0,"neg":0,"avg_c":0.838}},"examples":{"pos":[{"star":5,"c":0.916,"text":"This is a best family car and six seater so i like it and we can say off-road vehicle and it's interior and Design is very different and it's average is so cool and price is also good."},{"star":5,"c":0.949,"text":"Good car good mileage good space and power steering power window airbags is good and ground surfing is good best drive is long drive but no problem and comfortable space must price."},{"star":5,"c":0.751,"text":"I am using kuv100 k8 petrol since 2016 November, i am happy with my car, comfort nice, nice interior, only issue is low millage, but overall experience is good, have no reason to sell"},{"star":5,"c":0.836,"text":"Over all good experince but in hilly areas bit lag. Buying experinces is gr8.driving experince is also good for long tours also it is amazing. Looks is very compact nd stylish suv at this budget. Service nd maintainace is also nominal."}],"neg":[{"star":1,"c":-0.947,"text":"Car look is good but not good for back side and very bad mileage 8 kmpl in local and 13.5 kmpl in highway. This car is my 1st car and car experience is to bad. This car is not for valuable product."},{"star":1,"c":-0.949,"text":"Brought the Car in 2017., Since from the day its more horrible in door noise and the rust complaints till now. its bitter to drive the car in such negative. service is pathetic in."},{"star":1,"c":-0.542,"text":"I have just borough five months back and twice changed Clutch box and charge is very high. First time it got fail 300 km and Second time after 3900km. We are facing frequently this issue and not getting proper response from service center."},{"star":1,"c":-0.641,"text":"Mileage very poor myk2 petrol mileage 8km/l inly without ac. Service staff not cooperated. Very roodly behaved with me and not receive any complaints of against kuv 100. He told your driveing is poor ."}],"neu":[{"star":3,"c":0.0,"text":"Version: K2 + Mahindra accessories. Cost: 5.5 Lakh on-road (Bangalore) (including all Power windows, Central locking, Music system, reverse parking sensor, Fog lamps). SpaceMileage"}]}},"marazzo":{"slug":"marazzo","name":"Marazzo","total":45,"non_empty":45,"empty":0,"avg_star":3.91,"avg_compound":0.719,"avg_words":55.0,"stars":[4,5,7,4,25],"sent_std":{"Positive":40,"Neutral":2,"Negative":3},"sent_orig":{"Positive":41,"Neutral":2,"Negative":2},"by_star":{"1":{"Positive":2,"Neutral":0,"Negative":2,"avg_c":-0.064,"n":4},"2":{"Positive":5,"Neutral":0,"Negative":0,"avg_c":0.751,"n":5},"3":{"Positive":5,"Neutral":1,"Negative":1,"avg_c":0.548,"n":7},"4":{"Positive":3,"Neutral":1,"Negative":0,"avg_c":0.68,"n":4},"5":{"Positive":25,"Neutral":0,"Negative":0,"avg_c":0.893,"n":25}},"topics":{"Mileage":{"count":8,"pos":8,"neu":0,"neg":0,"avg_c":0.83},"Engine & Power":{"count":21,"pos":16,"neu":2,"neg":3,"avg_c":0.554},"Looks & Design":{"count":11,"pos":10,"neu":0,"neg":1,"avg_c":0.793},"Comfort & Space":{"count":29,"pos":25,"neu":2,"neg":2,"avg_c":0.728},"Safety & Build":{"count":6,"pos":6,"neu":0,"neg":0,"avg_c":0.858},"Price & Value":{"count":19,"pos":18,"neu":0,"neg":1,"avg_c":0.819},"Service & Maintenance":{"count":10,"pos":8,"neu":0,"neg":2,"avg_c":0.554},"Suspension & Brakes":{"count":8,"pos":7,"neu":0,"neg":1,"avg_c":0.733},"Features & Tech":{"count":11,"pos":9,"neu":2,"neg":0,"avg_c":0.728},"Off-Road":{"count":5,"pos":4,"neu":0,"neg":1,"avg_c":0.594}},"examples":{"pos":[{"star":5,"c":0.836,"text":"In this segment Marazzo is best in mileage and rear ac. I bought this car in Ramani Mahindra Tirupur where hospitality and customer service is excellent. I ask Mahindra team to showcase the Marazzo once again in advertisement. . ."},{"star":5,"c":0.939,"text":"I bought this car from Haryana. Huge car . Easy to drive . Attractive looks. Lots of space in cabin. Good car for a long drive . Satisfied with service centre. Low cost maintenance. Just loved it."},{"star":5,"c":0.934,"text":"Excellent to drive this car, good space, overall good, safety for driver and passenger and long journey, I suggest everyone to buy this car for safety & luxury."},{"star":5,"c":0.942,"text":"Every thing was excellent. For long drive this is excellent and I have driven in 160 km speed but there was no any problem. Very good control, super road grip with driving comfortability."}],"neg":[],"neu":[{"star":3,"c":0.0,"text":"Petrol engine is optional to provide face-lift version, and infotainment system upgrade, and ventilated seats is must , and sunroof, rear wheel compulsory and automatic transmission"}]}},"scorpio-classic":{"slug":"scorpio-classic","name":"Scorpio Classic","total":26,"non_empty":26,"empty":0,"avg_star":4.77,"avg_compound":0.845,"avg_words":59.2,"stars":[0,0,0,6,20],"sent_std":{"Positive":25,"Neutral":0,"Negative":1},"sent_orig":{"Positive":25,"Neutral":0,"Negative":1},"by_star":{"1":{"Positive":0,"Neutral":0,"Negative":0,"avg_c":0,"n":0},"2":{"Positive":0,"Neutral":0,"Negative":0,"avg_c":0,"n":0},"3":{"Positive":0,"Neutral":0,"Negative":0,"avg_c":0,"n":0},"4":{"Positive":5,"Neutral":0,"Negative":1,"avg_c":0.724,"n":6},"5":{"Positive":20,"Neutral":0,"Negative":0,"avg_c":0.882,"n":20}},"topics":{"Mileage":{"count":5,"pos":5,"neu":0,"neg":0,"avg_c":0.888},"Engine & Power":{"count":12,"pos":12,"neu":0,"neg":0,"avg_c":0.897},"Looks & Design":{"count":10,"pos":9,"neu":0,"neg":1,"avg_c":0.8},"Comfort & Space":{"count":7,"pos":6,"neu":0,"neg":1,"avg_c":0.795},"Safety & Build":{"count":2,"pos":2,"neu":0,"neg":0,"avg_c":0.969},"Price & Value":{"count":8,"pos":8,"neu":0,"neg":0,"avg_c":0.898},"Service & Maintenance":{"count":7,"pos":6,"neu":0,"neg":1,"avg_c":0.748},"Suspension & Brakes":{"count":4,"pos":3,"neu":0,"neg":1,"avg_c":0.72},"Features & Tech":{"count":3,"pos":2,"neu":0,"neg":1,"avg_c":0.496},"Off-Road":{"count":1,"pos":1,"neu":0,"neg":0,"avg_c":0.994}},"examples":{"pos":[{"star":5,"c":0.846,"text":"Very good experiences, very good car , very comfortable, it was awesome, mind Blowing, Mahindra is very good Company, but spare parts and services is very very expensive, compare to other companies car."},{"star":5,"c":0.95,"text":"Awesome suv and suitable for Indian road as it is rough and tough suv of India and it is actually the king or father of all suv's .I love this suv because it win my heart by its performance."},{"star":5,"c":0.944,"text":"Its superb i will enjoy it a lot and my family member also love this rode i strongly recommend this to everyone."},{"star":5,"c":0.891,"text":"Buying experience is so good and everything ok.. service cost is low and looking so crazy and super Power feel like that... IS recommended for buy this rocket.. black edition is so nice"}],"neg":[],"neu":[]}},"scorpio":{"slug":"scorpio","name":"Scorpio","total":83,"non_empty":75,"empty":8,"avg_star":4.31,"avg_compound":0.6,"avg_words":50.7,"stars":[4,6,6,11,56],"sent_std":{"Positive":63,"Neutral":0,"Negative":12},"sent_orig":{"Positive":65,"Neutral":0,"Negative":10},"by_star":{"1":{"Positive":1,"Neutral":0,"Negative":3,"avg_c":-0.311,"n":4},"2":{"Positive":2,"Neutral":0,"Negative":4,"avg_c":-0.32,"n":6},"3":{"Positive":3,"Neutral":0,"Negative":3,"avg_c":-0.067,"n":6},"4":{"Positive":10,"Neutral":0,"Negative":1,"avg_c":0.689,"n":11},"5":{"Positive":47,"Neutral":0,"Negative":1,"avg_c":0.853,"n":48}},"topics":{"Mileage":{"count":9,"pos":8,"neu":0,"neg":1,"avg_c":0.663},"Engine & Power":{"count":16,"pos":14,"neu":0,"neg":2,"avg_c":0.708},"Looks & Design":{"count":35,"pos":32,"neu":0,"neg":3,"avg_c":0.745},"Comfort & Space":{"count":35,"pos":25,"neu":0,"neg":10,"avg_c":0.443},"Safety & Build":{"count":6,"pos":6,"neu":0,"neg":0,"avg_c":0.796},"Price & Value":{"count":28,"pos":25,"neu":0,"neg":3,"avg_c":0.626},"Service & Maintenance":{"count":8,"pos":8,"neu":0,"neg":0,"avg_c":0.777},"Suspension & Brakes":{"count":7,"pos":6,"neu":0,"neg":1,"avg_c":0.76},"Features & Tech":{"count":15,"pos":13,"neu":0,"neg":2,"avg_c":0.73},"Off-Road":{"count":7,"pos":7,"neu":0,"neg":0,"avg_c":0.736}},"examples":{"pos":[{"star":5,"c":0.823,"text":"Nice car good interior, mileage than previous models and the metal quality is also. Our family will be safe."},{"star":5,"c":0.906,"text":"All in one Power House with Comforts and features. You can't even think of such vehicle at this price range. Worth 30L to 40 L. Loved this. Thanks to Mahindra & Mahindra Team. Go ahead every one...."},{"star":5,"c":0.916,"text":"All good best performance for a up family. The plastic cladding of car is very story.no doubt mileage is far better than others cars of its worth. I am happy to have this new features car."},{"star":5,"c":0.967,"text":"Scorpio N is just a option for a middle man to feel like fortuner and endeavor. Enjoyed a lot while driving, its speed is just awesome and felt a great comfort and more spacious. And the texture is most beautiful."}],"neg":[{"star":2,"c":-0.765,"text":"Since 15 days of delivery still waiting for registration.I drove100 km,but vehicle lags instant pick up. Reverse camera lags which can cause accidents.You have to be fast and precise.While reversing camera disappoints you."},{"star":2,"c":-0.917,"text":"Waste of money and every one's dreams.. now a days below 10 lakh cars has been had 3rd row AC vents.. but still Mahindra didn't consider customer comfort. Too much price. Worst ac. The bolero also has a same problem."},{"star":2,"c":-0.684,"text":"The major drawback is the 3rd row, which is almost useless. No A/c vent in the third row and the vent on the second row is also on the floor. No Boot space. Typically, a 5 seater."}],"neu":[]}},"thar":{"slug":"thar","name":"Thar","total":134,"non_empty":120,"empty":14,"avg_star":4.52,"avg_compound":0.767,"avg_words":52.1,"stars":[2,3,9,29,91],"sent_std":{"Positive":110,"Neutral":1,"Negative":9},"sent_orig":{"Positive":113,"Neutral":1,"Negative":6},"by_star":{"1":{"Positive":1,"Neutral":0,"Negative":1,"avg_c":0.088,"n":2},"2":{"Positive":2,"Neutral":0,"Negative":1,"avg_c":0.429,"n":3},"3":{"Positive":6,"Neutral":0,"Negative":3,"avg_c":0.422,"n":9},"4":{"Positive":25,"Neutral":0,"Negative":1,"avg_c":0.805,"n":26},"5":{"Positive":76,"Neutral":1,"Negative":3,"avg_c":0.823,"n":80}},"topics":{"Mileage":{"count":18,"pos":17,"neu":0,"neg":1,"avg_c":0.862},"Engine & Power":{"count":44,"pos":42,"neu":0,"neg":2,"avg_c":0.817},"Looks & Design":{"count":54,"pos":50,"neu":1,"neg":3,"avg_c":0.819},"Comfort & Space":{"count":42,"pos":41,"neu":0,"neg":1,"avg_c":0.863},"Safety & Build":{"count":22,"pos":21,"neu":0,"neg":1,"avg_c":0.856},"Price & Value":{"count":36,"pos":33,"neu":1,"neg":2,"avg_c":0.771},"Service & Maintenance":{"count":22,"pos":22,"neu":0,"neg":0,"avg_c":0.864},"Suspension & Brakes":{"count":8,"pos":8,"neu":0,"neg":0,"avg_c":0.797},"Features & Tech":{"count":15,"pos":15,"neu":0,"neg":0,"avg_c":0.841},"Off-Road":{"count":22,"pos":22,"neu":0,"neg":0,"avg_c":0.908}},"examples":{"pos":[{"star":5,"c":0.923,"text":"This car is the first choice of most people and it is really a very good car, the more it is praised, the less it is, it is very good. It's rating is also very good and it is 4 by 4."},{"star":5,"c":0.919,"text":"Very Nice ...I loved it.. I have driven and enjoyed, also you can do off-road drive with this car. I salute to Mahindra for this gem for Indians . I recommend to buy this gems in place of any premium hatchback."},{"star":5,"c":0.813,"text":"Buying and driving experience was good Bold looks with good road presence It's a rough car so less maintenance Fuel lid should be with button with driver excess Also rear arm rest."},{"star":5,"c":0.967,"text":"Best of road vehicle . a bit problem in the mileage but overall an thar is a bull with exceptional skills and endless possibilities . Best and Amazing prices with lots of comfort and safety to offer."}],"neg":[],"neu":[{"star":3,"c":-0.101,"text":"Mahindra Thar has following benefits over the Mahindra scorpio.Cheaper than the Mahindra scorpio.More customizable than the scorpio,owing to the minimalistic body design.Open top lends a more bad look to the car."}]}},"xuv300-turbosport":{"slug":"xuv300-turbosport","name":"XUV300 TurboSport","total":6,"non_empty":6,"empty":0,"avg_star":4.33,"avg_compound":0.899,"avg_words":39.3,"stars":[0,0,1,2,3],"sent_std":{"Positive":6,"Neutral":0,"Negative":0},"sent_orig":{"Positive":6,"Neutral":0,"Negative":0},"by_star":{"1":{"Positive":0,"Neutral":0,"Negative":0,"avg_c":0,"n":0},"2":{"Positive":0,"Neutral":0,"Negative":0,"avg_c":0,"n":0},"3":{"Positive":1,"Neutral":0,"Negative":0,"avg_c":0.964,"n":1},"4":{"Positive":2,"Neutral":0,"Negative":0,"avg_c":0.946,"n":2},"5":{"Positive":3,"Neutral":0,"Negative":0,"avg_c":0.847,"n":3}},"topics":{"Mileage":{"count":3,"pos":3,"neu":0,"neg":0,"avg_c":0.958},"Engine & Power":{"count":3,"pos":3,"neu":0,"neg":0,"avg_c":0.958},"Looks & Design":{"count":4,"pos":4,"neu":0,"neg":0,"avg_c":0.946},"Comfort & Space":{"count":1,"pos":1,"neu":0,"neg":0,"avg_c":0.649},"Safety & Build":{"count":2,"pos":2,"neu":0,"neg":0,"avg_c":0.936},"Price & Value":{"count":2,"pos":2,"neu":0,"neg":0,"avg_c":0.955},"Service & Maintenance":{"count":2,"pos":2,"neu":0,"neg":0,"avg_c":0.955},"Suspension & Brakes":{"count":1,"pos":1,"neu":0,"neg":0,"avg_c":0.649}},"examples":{"pos":[{"star":5,"c":0.936,"text":"Had a wonderful experience with XUV 300 from last 4 yrs. and looking to go ahead with same for few more years. Safety is also good with car. Interior is nice and looks from outside is also nice."},{"star":5,"c":0.955,"text":"Very good car with decent looks, best in class design, decent mileage good pickup, good interior quality, rich class material. maintenance cost is low. Comparatively nice in this segment."}],"neg":[],"neu":[]}},"xuv300":{"slug":"xuv300","name":"XUV300","total":683,"non_empty":609,"empty":74,"avg_star":4.39,"avg_compound":0.725,"avg_words":58.5,"stars":[40,17,31,143,452],"sent_std":{"Positive":546,"Neutral":8,"Negative":55},"sent_orig":{"Positive":552,"Neutral":3,"Negative":54},"by_star":{"1":{"Positive":7,"Neutral":2,"Negative":26,"avg_c":-0.373,"n":35},"2":{"Positive":7,"Neutral":1,"Negative":9,"avg_c":-0.045,"n":17},"3":{"Positive":21,"Neutral":1,"Negative":7,"avg_c":0.44,"n":29},"4":{"Positive":118,"Neutral":3,"Negative":9,"avg_c":0.743,"n":130},"5":{"Positive":393,"Neutral":1,"Negative":4,"avg_c":0.869,"n":398}},"topics":{"Mileage":{"count":83,"pos":79,"neu":1,"neg":3,"avg_c":0.847},"Engine & Power":{"count":262,"pos":246,"neu":1,"neg":15,"avg_c":0.799},"Looks & Design":{"count":282,"pos":275,"neu":1,"neg":6,"avg_c":0.86},"Comfort & Space":{"count":284,"pos":262,"neu":1,"neg":21,"avg_c":0.781},"Safety & Build":{"count":120,"pos":115,"neu":0,"neg":5,"avg_c":0.861},"Price & Value":{"count":239,"pos":218,"neu":3,"neg":18,"avg_c":0.758},"Service & Maintenance":{"count":163,"pos":140,"neu":2,"neg":21,"avg_c":0.686},"Suspension & Brakes":{"count":63,"pos":54,"neu":0,"neg":9,"avg_c":0.672},"Features & Tech":{"count":216,"pos":193,"neu":2,"neg":21,"avg_c":0.721},"Off-Road":{"count":32,"pos":29,"neu":1,"neg":2,"avg_c":0.826}},"examples":{"pos":[{"star":5,"c":0.971,"text":"Style is superb fun to drive most stable car in high speed also performance is great and ground clearance is nice comfort is top notch level its smooth you will feel like you are driving luxurious car."},{"star":5,"c":0.938,"text":"Mahindra XUV300 had 2.5 months waiting time. But amazing driving experience. Less features in lighting, infotainment and point view of look, Braking and acceleration are amazing. Good service. Mileage is not competitive."},{"star":5,"c":0.866,"text":"The best car in this budget the only thing that will draw you from not buying this car is interior. But for a car enthusiast the 1.5l diesel engine does the job. Power is way better than Alcazar or Creta."},{"star":5,"c":0.949,"text":"Very comfortable car. Specially safety for the driver...some things are less provided the company but safety are proper giving the company and look vise awesome car. Service cost are not much more"}],"neg":[{"star":1,"c":-0.66,"text":"Bad service, bad car performance, Tata is far better in term of value for money, service etc then Mahindra. regretting to go with Mahindra over Tata, should have brought Volkswagen or skoda vehicle atleast if not Tata."},{"star":1,"c":-0.923,"text":"Overly priced, did not like the drive. Low boot space is not good for family drive. Mileage is low, Poor infotainment system in W6 variant., bad sound quality of speakers. Interior quality is not up to the mark."},{"star":1,"c":-0.875,"text":"Less boot space is not good for family with kids, music system is bad, over priced by 1 lakh as compared to rivals. seats are not comfortable, Mahindra after sale service is not good."},{"star":1,"c":-0.84,"text":"Gandhi motors, Solapur, Service is very worst in future. Don't book the vehicle from this service center not good service at all, no respond, booked the car 55 days back still now I haven't received any booking confirmation."}],"neu":[{"star":3,"c":0.0,"text":"little bit expensive, in fact it will become more expensive once AMT version added. So M&M Should work on pricing issue. NANA"},{"star":3,"c":-0.077,"text":"Top model Rate is on higher site as compared with competitor cars. Ground clearance is low. Boot space should be more. NANA"}]}},"xuv400":{"slug":"xuv400","name":"XUV400","total":0,"non_empty":0,"empty":0,"avg_star":0,"avg_compound":0,"avg_words":0,"stars":[0,0,0,0,0],"sent_std":{"Positive":0,"Neutral":0,"Negative":0},"sent_orig":{"Positive":0,"Neutral":0,"Negative":0},"by_star":{"1":{"Positive":0,"Neutral":0,"Negative":0,"avg_c":0,"n":0},"2":{"Positive":0,"Neutral":0,"Negative":0,"avg_c":0,"n":0},"3":{"Positive":0,"Neutral":0,"Negative":0,"avg_c":0,"n":0},"4":{"Positive":0,"Neutral":0,"Negative":0,"avg_c":0,"n":0},"5":{"Positive":0,"Neutral":0,"Negative":0,"avg_c":0,"n":0}},"topics":{},"examples":{"pos":[],"neg":[],"neu":[]}},"xuv700":{"slug":"xuv700","name":"XUV700","total":127,"non_empty":108,"empty":19,"avg_star":4.47,"avg_compound":0.76,"avg_words":62.5,"stars":[5,4,9,17,92],"sent_std":{"Positive":99,"Neutral":2,"Negative":7},"sent_orig":{"Positive":101,"Neutral":1,"Negative":6},"by_star":{"1":{"Positive":4,"Neutral":0,"Negative":1,"avg_c":0.329,"n":5},"2":{"Positive":3,"Neutral":0,"Negative":1,"avg_c":0.295,"n":4},"3":{"Positive":5,"Neutral":0,"Negative":4,"avg_c":0.055,"n":9},"4":{"Positive":16,"Neutral":0,"Negative":1,"avg_c":0.844,"n":17},"5":{"Positive":71,"Neutral":2,"Negative":0,"avg_c":0.882,"n":73}},"topics":{"Mileage":{"count":18,"pos":18,"neu":0,"neg":0,"avg_c":0.889},"Engine & Power":{"count":44,"pos":40,"neu":1,"neg":3,"avg_c":0.728},"Looks & Design":{"count":40,"pos":36,"neu":1,"neg":3,"avg_c":0.731},"Comfort & Space":{"count":43,"pos":39,"neu":0,"neg":4,"avg_c":0.762},"Safety & Build":{"count":14,"pos":14,"neu":0,"neg":0,"avg_c":0.86},"Price & Value":{"count":44,"pos":40,"neu":0,"neg":4,"avg_c":0.729},"Service & Maintenance":{"count":22,"pos":19,"neu":0,"neg":3,"avg_c":0.709},"Suspension & Brakes":{"count":21,"pos":17,"neu":0,"neg":4,"avg_c":0.544},"Features & Tech":{"count":51,"pos":46,"neu":1,"neg":4,"avg_c":0.718},"Off-Road":{"count":3,"pos":3,"neu":0,"neg":0,"avg_c":0.96}},"examples":{"pos":[{"star":5,"c":0.953,"text":"2. Driving experience is very easy and the auto pilot mode is best for every safety system of car. And like highway driving or traffic driving very best operating system and accelerator is very smooth."},{"star":5,"c":0.825,"text":"It is really good and best car compare to Tesla, bmw, rolls Royce."},{"star":5,"c":0.975,"text":"It was wonderful experience nice Car Very Much Comfortable and apart Features Of the Cars are Amazing With Nice Music System And Comfortable Drive with Awesome Ground Clearance Of The Car. you must Have It."},{"star":5,"c":0.961,"text":"Best car till date at a low price with a very greatest mileage and I'll suggest everyone to buy it as it is a best car at the very cheaper price and is really worth it to buy this amazing car."}],"neg":[],"neu":[]}}}},"overall":{"non_empty_total":6226,"sent_std":{"Negative":389,"Positive":5712,"Neutral":125},"sent_orig":{"Negative":362,"Positive":5780,"Neutral":84},"std_vs_orig_diff":108,"avg_compound":0.72,"avg_words":36.6,"star_sent":{"1":{"Negative":93,"Neutral":12,"Positive":66},"2":{"Positive":87,"Negative":45,"Neutral":7},"3":{"Positive":383,"Negative":74,"Neutral":21},"4":{"Positive":1412,"Negative":73,"Neutral":26},"5":{"Positive":3764,"Negative":104,"Neutral":59}},"compound_bins":[29,56,35,44,41,44,34,44,36,43,129,45,68,99,215,209,346,669,1517,2523]},"empty_total":135,"mismatches_5star_neg":[{"ds":"cardekho","model":"XUV300","slug":"xuv300","star":5,"c":-0.863,"lbl":"Negative","olbl":"Negative","wc":33,"text":"Mahindra XUV300 is the worst car in its segment, buying it is a disappointment. Pros: looks, fuel economy Cons: cheap quality, a big no for off-roading, very frequent breakdown and wear and tear.","len":195},{"ds":"cardekho","model":"XUV300","slug":"xuv300","star":5,"c":-0.83,"lbl":"Negative","olbl":"Negative","wc":43,"text":"No, I am not happy with the car what aired in different reviews. The seating space in cramped and not for three people, plastic quality used in it, not to premium feel, boot space not ideal. Overall I'm not happy what I expected.","len":229},{"ds":"cardekho","model":"Marazzo","slug":"marazzo","star":5,"c":-0.802,"lbl":"Negative","olbl":"Negative","wc":25,"text":"Very bad experience with Mahindra Marazzo, it always creates noise. It has a poor engine. The engine is not good need to work on it.","len":132},{"ds":"cardekho","model":"Marazzo","slug":"marazzo","star":5,"c":-0.801,"lbl":"Negative","olbl":"Negative","wc":17,"text":"Very bad car in all things because its engine is not working and a very poor average.","len":85}],"mismatches_1star_pos":[{"ds":"cardekho","model":"Scorpio","slug":"scorpio","star":1,"c":0.968,"lbl":"Positive","olbl":"Positive","wc":30,"text":"Best car of my life I have an Innova and Baleno else but my Scorpio s11 is best. The design is supreme and speed is awesome must have the car.","len":142},{"ds":"cardekho","model":"Marazzo","slug":"marazzo","star":1,"c":0.958,"lbl":"Positive","olbl":"Positive","wc":26,"text":"Mahindra Marazzo has excellent finishing. The look is amazing, the car is worth money. The performance is great and it is very smooth with great pickup.","len":152},{"ds":"cardekho","model":"Marazzo","slug":"marazzo","star":1,"c":0.954,"lbl":"Positive","olbl":"Positive","wc":30,"text":"I owned Marazzo M6 18th may. Really outstanding saved my 5 to 6 lakh rupees on Innova. It is spacious powerful best built quality MUV mainly road presence is good.","len":163},{"ds":"cardekho","model":"XUV300","slug":"xuv300","star":1,"c":0.954,"lbl":"Positive","olbl":"Positive","wc":31,"text":"Mahindra has built a great machine against the likes of Maruti Brezza and I am very happy to purchase this car. I like the features, looks, and safety features as well.","len":168}],"std_vs_orig_examples":[{"ds":"cardekho","model":"Alturas G4","slug":"alturas-g4","star":5,"c":0.0,"lbl":"Neutral","olbl":"Positive","wc":17,"text":"Ultimate luxury. Recently did 1200 km and the cabin is so quiet and comfortable...Great SUV by Mahindra...","len":106},{"ds":"cardekho","model":"Alturas G4","slug":"alturas-g4","star":5,"c":0.0,"lbl":"Neutral","olbl":"Positive","wc":18,"text":"The car is budget-friendly, and it comes along with several features, which can be compared with other luxuries.","len":112},{"ds":"cardekho","model":"Bolero","slug":"bolero","star":3,"c":-0.242,"lbl":"Negative","olbl":"Positive","wc":18,"text":"Most powerful engine and good comfortable space. This is actually an official car but mileage is so weak.","len":105},{"ds":"cardekho","model":"Bolero","slug":"bolero","star":5,"c":0.126,"lbl":"Positive","olbl":"Negative","wc":31,"text":"It is low budget SUV in India with rough and tough style and performance...and it older version is more powerful than other SUVs in India at the budget of 5-15 Lakhs.","len":166}]};
+
+    const state = { ds: 'both', model: '__all__', mode: 'neg' };
+
+    const ZONE_MAP = [
+      { ids: ['z-engine'], labelId: 'l-engine', topic: 'Engine & Power' },
+      { ids: ['z-looks'], labelId: 'l-looks', topic: 'Looks & Design' },
+      { ids: ['z-comfort'], labelId: 'l-comfort', topic: 'Comfort & Space' },
+      { ids: ['z-features'], labelId: 'l-features', topic: 'Features & Tech' },
+      { ids: ['z-safety'], labelId: 'l-safety', topic: 'Safety & Build' },
+      { ids: ['z-mileage'], labelId: 'l-mileage', topic: 'Mileage' },
+      { ids: ['z-offroad'], labelId: 'l-offroad', topic: 'Off-Road' },
+      { ids: ['z-susp-f', 'z-susp-r'], labelId: 'l-susp', labelId2: 'l-susp-r', topic: 'Suspension & Brakes' },
+      { ids: ['z-price'], labelId: 'l-price', topic: 'Price & Value' },
+      { ids: ['z-service'], labelId: 'l-service', topic: 'Service & Maintenance' },
+    ];
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function pct(n, d) {
+      return d ? ((n / d) * 100).toFixed(1) + '%' : '0%';
+    }
+
+    function lerpColor(c1, c2, t) {
+      const k = Math.max(0, Math.min(1, t));
+      const r = Math.round(c1[0] + (c2[0] - c1[0]) * k);
+      const g = Math.round(c1[1] + (c2[1] - c1[1]) * k);
+      const b = Math.round(c1[2] + (c2[2] - c1[2]) * k);
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function canonicalSlug(slug) {
+      if (slug === 'kuv-100-nxt') return 'kuv100-nxt';
+      if (slug === 'xuv400-ev') return 'xuv400';
+      return slug;
+    }
+
+    function getActiveDatasets() {
+      return state.ds === 'both' ? ['cardekho', 'carwale'] : [state.ds];
+    }
+
+    function aggregateModels() {
+      const map = {};
+      for (const ds of getActiveDatasets()) {
+        for (const [slug, m] of Object.entries(DATA.datasets[ds])) {
+          const key = state.ds === 'both' ? canonicalSlug(slug) : slug;
+          if (!map[key]) {
+            map[key] = {
+              slug: key,
+              name: m.name === 'XUV400 EV' && state.ds === 'both' ? 'XUV400/EV' : m.name,
+              total: 0, non_empty: 0, stars: [0,0,0,0,0],
+              sent_std: { Positive: 0, Neutral: 0, Negative: 0 },
+              sum_c: 0, topics: {}, examples: { pos: [], neu: [], neg: [] }
+            };
+          }
+          const a = map[key];
+          a.total += m.total;
+          a.non_empty += m.non_empty;
+          for (let i = 0; i < 5; i++) a.stars[i] += m.stars[i];
+          a.sent_std.Positive += m.sent_std.Positive;
+          a.sent_std.Neutral += m.sent_std.Neutral;
+          a.sent_std.Negative += m.sent_std.Negative;
+          a.sum_c += m.avg_compound * m.non_empty;
+          for (const [t, tv] of Object.entries(m.topics)) {
+            if (!a.topics[t]) a.topics[t] = { count: 0, pos: 0, neu: 0, neg: 0, sum_c: 0 };
+            a.topics[t].count += tv.count;
+            a.topics[t].pos += tv.pos;
+            a.topics[t].neu += tv.neu;
+            a.topics[t].neg += tv.neg;
+            a.topics[t].sum_c += tv.avg_c * tv.count;
+          }
+          for (const grp of ['pos', 'neu', 'neg']) {
+            for (const ex of m.examples[grp]) {
+              if (a.examples[grp].length < 4) a.examples[grp].push({ ...ex, ds, model: m.name });
+            }
+          }
+        }
+      }
+      return Object.values(map).filter(a => a.non_empty > 0).map(a => ({
+        ...a,
+        avg_star: a.stars.reduce((s, v, i) => s + v * (i + 1), 0) / a.total,
+        avg_compound: a.sum_c / a.non_empty,
+      })).sort((a, b) => b.non_empty - a.non_empty);
+    }
+
+    function aggregateCurrent(models) {
+      if (state.model !== '__all__') {
+        const f = models.find(m => m.slug === state.model);
+        if (f) return f;
+      }
+      const a = { name: 'All Models', total: 0, non_empty: 0, sent_std: { Positive: 0, Neutral: 0, Negative: 0 }, sum_c: 0, stars: [0,0,0,0,0], topics: {}, examples: { pos: [], neu: [], neg: [] } };
+      for (const m of models) {
+        a.total += m.total;
+        a.non_empty += m.non_empty;
+        a.sum_c += m.avg_compound * m.non_empty;
+        for (let i = 0; i < 5; i++) a.stars[i] += m.stars[i];
+        a.sent_std.Positive += m.sent_std.Positive;
+        a.sent_std.Neutral += m.sent_std.Neutral;
+        a.sent_std.Negative += m.sent_std.Negative;
+        for (const [t, tv] of Object.entries(m.topics)) {
+          if (!a.topics[t]) a.topics[t] = { count: 0, pos: 0, neu: 0, neg: 0, sum_c: 0 };
+          a.topics[t].count += tv.count;
+          a.topics[t].pos += tv.pos;
+          a.topics[t].neu += tv.neu;
+          a.topics[t].neg += tv.neg;
+          a.topics[t].sum_c += tv.sum_c;
+        }
+        for (const grp of ['pos', 'neu', 'neg']) {
+          for (const ex of m.examples[grp]) {
+            if (a.examples[grp].length < 2) a.examples[grp].push(ex);
+          }
+        }
+      }
+      a.avg_star = a.total ? a.stars.reduce((s, v, i) => s + v * (i + 1), 0) / a.total : 0;
+      a.avg_compound = a.non_empty ? a.sum_c / a.non_empty : 0;
+      return a;
+    }
+
+    function renderOdo() {
+      const ov = DATA.overall;
+      const items = [
+        { val: (ov.non_empty_total + DATA.empty_total).toLocaleString(), lbl: 'Scraped' },
+        { val: ov.non_empty_total.toLocaleString(), lbl: 'Analyzed' },
+        { val: '4.43★', lbl: 'Avg Rating' },
+        { val: pct(ov.sent_std.Positive, ov.non_empty_total), lbl: 'Positive' },
+        { val: '+' + ov.avg_compound.toFixed(2), lbl: 'Avg Compound' },
+      ];
+      document.getElementById('global-odo').innerHTML = items.map(i => `
+        <div class="odo-cell"><div class="odo-val">${i.val}</div><div class="odo-lbl">${i.lbl}</div></div>
+      `).join('');
+    }
+
+    function renderModelSelect(models) {
+      const sel = document.getElementById('model-select');
+      if (state.model !== '__all__' && !models.some(m => m.slug === state.model)) state.model = '__all__';
+      sel.innerHTML = `<option value="__all__">All Models (${models.length})</option>` +
+        models.map(m => `<option value="${esc(m.slug)}" ${m.slug === state.model ? 'selected' : ''}>${esc(m.name)} (${m.non_empty})</option>`).join('');
+    }
+
+    let currentTopics = {};
+
+    function renderCar(cur) {
+      currentTopics = {};
+      const vals = [];
+      for (const z of ZONE_MAP) {
+        const t = cur.topics[z.topic] || { count: 0, pos: 0, neu: 0, neg: 0, sum_c: 0 };
+        const negRate = t.count ? t.neg / t.count : 0;
+        const avgC = t.count ? t.sum_c / t.count : 0;
+        currentTopics[z.topic] = { ...t, negRate, avgC };
+        vals.push(state.mode === 'neg' ? negRate : state.mode === 'avg' ? avgC : t.count);
+      }
+
+      const minV = Math.min(...vals);
+      const maxV = Math.max(...vals);
+      const span = maxV - minV || 1;
+
+      const gradEl = document.getElementById('scale-grad');
+      if (state.mode === 'neg') {
+        gradEl.style.background = 'linear-gradient(90deg, #f7efe0, #e69c65, #c4281c)';
+        document.getElementById('scale-min').textContent = (minV * 100).toFixed(1) + '% neg';
+        document.getElementById('scale-max').textContent = (maxV * 100).toFixed(1) + '% neg';
+      } else if (state.mode === 'avg') {
+        gradEl.style.background = 'linear-gradient(90deg, #f4e8d4, #87be9e, #246144)';
+        document.getElementById('scale-min').textContent = (minV >= 0 ? '+' : '') + minV.toFixed(2);
+        document.getElementById('scale-max').textContent = (maxV >= 0 ? '+' : '') + maxV.toFixed(2);
+      } else {
+        gradEl.style.background = 'linear-gradient(90deg, #f7efe0, #e5b869, #b86a12)';
+        document.getElementById('scale-min').textContent = minV.toLocaleString();
+        document.getElementById('scale-max').textContent = maxV.toLocaleString() + ' mentions';
+      }
+
+      for (const z of ZONE_MAP) {
+        const d = currentTopics[z.topic];
+        const v = state.mode === 'neg' ? d.negRate : state.mode === 'avg' ? d.avgC : d.count;
+        const t = d.count ? (v - minV) / span : 0;
+        let fill = '#efe9dc';
+        if (d.count) {
+          if (state.mode === 'neg') fill = lerpColor([247,239,224], [196,40,28], t);
+          else if (state.mode === 'avg') fill = lerpColor([244,232,212], [36,97,68], t);
+          else fill = lerpColor([247,239,224], [194,125,20], t);
+        }
+        for (const id of z.ids) {
+          const el = document.getElementById(id);
+          if (el) el.setAttribute('fill', fill);
+        }
+        const subTxt = !d.count ? '0' :
+          state.mode === 'neg' ? (d.negRate * 100).toFixed(1) + '% neg' :
+          state.mode === 'avg' ? (d.avgC >= 0 ? '+' : '') + d.avgC.toFixed(2) :
+          d.count.toLocaleString();
+        const l1 = document.getElementById(z.labelId);
+        if (l1) l1.textContent = subTxt;
+        if (z.labelId2) {
+          const l2 = document.getElementById(z.labelId2);
+          if (l2) l2.textContent = subTxt;
+        }
+      }
+
+      document.getElementById('selection-summary').textContent =
+        `${cur.name} · ${cur.non_empty.toLocaleString()} reviews · ${cur.avg_star.toFixed(2)}★ · avg mood ${cur.avg_compound >= 0 ? '+' : ''}${cur.avg_compound.toFixed(2)}`;
+    }
+
+    function renderScatter(models) {
+      const W = 480, H = 290, padL = 48, padR = 20, padT = 20, padB = 38;
+      const xs = models.map(m => m.avg_star);
+      const ys = models.map(m => m.avg_compound);
+      const minX = Math.min(3.6, ...xs) - 0.1, maxX = Math.max(4.9, ...xs) + 0.1;
+      const minY = Math.min(0.5, ...ys) - 0.05, maxY = Math.max(0.9, ...ys) + 0.05;
+      const sx = x => padL + ((x - minX) / (maxX - minX)) * (W - padL - padR);
+      const sy = y => H - padB - ((y - minY) / (maxY - minY)) * (H - padT - padB);
+      const maxN = Math.max(...models.map(m => m.non_empty));
+
+      const xTicks = [3.8, 4.1, 4.4, 4.7];
+      const yTicks = [0.5, 0.65, 0.8];
+
+      const circles = models.map(m => {
+        const cx = sx(m.avg_star), cy = sy(m.avg_compound);
+        const r = 6 + Math.sqrt(m.non_empty / maxN) * 18;
+        const active = state.model === m.slug;
+        const fill = active ? '#c4281c' : '#246144';
+        const op = active ? 0.92 : 0.72;
+        return `<g class="bubble" data-slug="${esc(m.slug)}" data-name="${esc(m.name)}" data-n="${m.non_empty}" data-star="${m.avg_star.toFixed(2)}" data-c="${m.avg_compound.toFixed(3)}" style="cursor:pointer;">
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" fill-opacity="${op}" stroke="#1e1a16" stroke-width="${active ? 2.5 : 1.5}"/>
+          ${m.non_empty >= 120 || active ? `<text x="${cx}" y="${cy - r - 4}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" fill="#1e1a16">${esc(m.name)}</text>` : ''}
+        </g>`;
+      }).join('');
+
+      document.getElementById('scatter-box').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}">
+          ${yTicks.map(t => `<line x1="${padL}" y1="${sy(t)}" x2="${W-padR}" y2="${sy(t)}" stroke="#cfc4b0" stroke-dasharray="3 3"/>
+            <text x="${padL-6}" y="${sy(t)+3}" text-anchor="end" font-family="ui-monospace,monospace" font-size="10" fill="#675e52">+${t.toFixed(2)}</text>`).join('')}
+          ${xTicks.map(t => `<line x1="${sx(t)}" y1="${padT}" x2="${sx(t)}" y2="${H-padB}" stroke="#cfc4b0" stroke-dasharray="3 3"/>
+            <text x="${sx(t)}" y="${H-padB+15}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#675e52">${t.toFixed(1)}★</text>`).join('')}
+          <line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#1e1a16" stroke-width="1.5"/>
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="#1e1a16" stroke-width="1.5"/>
+          <text x="${(W+padL)/2}" y="${H-6}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#675e52">AVG STAR RATING</text>
+          ${circles}
+        </svg>`;
+
+      document.querySelectorAll('.bubble').forEach(b => {
+        b.addEventListener('click', () => {
+          const slug = b.dataset.slug;
+          state.model = state.model === slug ? '__all__' : slug;
+          render();
+        });
+        b.addEventListener('mousemove', e => {
+          showTip(e, `<strong>${esc(b.dataset.name)}</strong>${b.dataset.n} reviews<br/>${b.dataset.star}★ · compound +${b.dataset.c}<br/><span style="color:#c7bba7">Click to filter SUV</span>`);
+        });
+        b.addEventListener('mouseleave', hideTip);
+      });
+    }
+
+    function renderStaticCharts() {
+      // Compound Histogram (-1 to +1, 20 bins)
+      const bins = DATA.overall.compound_bins;
+      const maxB = Math.max(...bins);
+      const W = 440, H = 135, padB = 22, padT = 8, bw = (W - 20) / bins.length;
+      const bars = bins.map((v, i) => {
+        const h = (v / maxB) * (H - padB - padT);
+        const x = 10 + i * bw;
+        const y = H - padB - h;
+        const col = i < 9 ? '#c4281c' : i === 9 || i === 10 ? '#a3998b' : '#246144';
+        return `<rect x="${x+1}" y="${y}" width="${bw-2}" height="${h}" fill="${col}" stroke="#1e1a16" stroke-width="0.6"/>`;
+      }).join('');
+      document.getElementById('hist-box').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}">
+          ${bars}
+          <line x1="10" y1="${H-padB}" x2="${W-10}" y2="${H-padB}" stroke="#1e1a16" stroke-width="1.5"/>
+          <text x="12" y="${H-6}" font-family="ui-monospace,monospace" font-size="10" fill="#675e52">-1.0</text>
+          <text x="${W/2}" y="${H-6}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#675e52">0.0</text>
+          <text x="${W-12}" y="${H-6}" text-anchor="end" font-family="ui-monospace,monospace" font-size="10" fill="#675e52">+1.0</text>
+        </svg>`;
+
+      // Color-coded Stars x Sentiment matrix
+      const ss = DATA.overall.star_sent;
+      const head = `<tr><th>Star</th><th>Positive</th><th>Neutral</th><th>Negative</th></tr>`;
+      const rows = ['5','4','3','2','1'].map(s => {
+        const r = ss[s] || {};
+        const p = r.Positive || 0, u = r.Neutral || 0, n = r.Negative || 0;
+        const tot = p + u + n || 1;
+        const cell = (v, rgb) => {
+          const share = v / tot;
+          const bg = lerpColor([255,253,248], rgb, share);
+          const ink = share > 0.55 ? '#fffdf8' : '#1e1a16';
+          return `<td style="background:${bg};color:${ink};font-weight:700;">${v.toLocaleString()} <span style="font-weight:400;font-size:10px;">(${Math.round(share*100)}%)</span></td>`;
+        };
+        return `<tr><th>${s}★</th>${cell(p, [36,97,68])}${cell(u, [130,120,108])}${cell(n, [196,40,28])}</tr>`;
+      }).join('');
+      document.getElementById('matrix-table').innerHTML = head + rows;
+    }
+
+    function renderClippings(cur) {
+      const list = [
+        ...cur.examples.pos.slice(0, 1).map(e => ({ ...e, cls: 'pos', tag: 'Pos' })),
+        ...cur.examples.neu.slice(0, 1).map(e => ({ ...e, cls: 'neu', tag: 'Neu' })),
+        ...cur.examples.neg.slice(0, 1).map(e => ({ ...e, cls: 'neg', tag: 'Neg' })),
+      ];
+      document.getElementById('sample-reviews').innerHTML = list.length ? list.map(r => `
+        <div class="clip">
+          <div class="clip-top">
+            <span>${esc(r.model)} · ${r.star}★</span>
+            <span class="badge ${r.cls}">${r.tag} ${r.c >= 0 ? '+' : ''}${r.c}</span>
+          </div>
+          <p>&ldquo;${esc(r.text)}&rdquo;</p>
+        </div>
+      `).join('') : '<span style="font-family:var(--mono);font-size:12px;color:var(--muted);">No medium-length excerpts for this filter.</span>';
+    }
+
+    function render() {
+      const models = aggregateModels();
+      renderModelSelect(models);
+      const cur = aggregateCurrent(models);
+      renderCar(cur);
+      renderScatter(models);
+      renderClippings(cur);
+    }
+
+    const tip = document.getElementById('tooltip');
+    function showTip(e, html) {
+      tip.innerHTML = html;
+      tip.style.display = 'block';
+      const x = Math.min(window.innerWidth - 255, e.clientX + 14);
+      const y = Math.min(window.innerHeight - 110, e.clientY + 14);
+      tip.style.left = x + 'px';
+      tip.style.top = y + 'px';
+    }
+    function hideTip() { tip.style.display = 'none'; }
+
+    document.querySelectorAll('.car-zone').forEach(el => {
+      el.addEventListener('mousemove', e => {
+        const topic = el.dataset.topic;
+        const d = currentTopics[topic];
+        if (!d) return;
+        showTip(e, `<strong>${esc(topic)}</strong>Mentions: ${d.count.toLocaleString()}<br/>Positive: ${d.pos.toLocaleString()} (${pct(d.pos, d.count)})<br/>Negative: ${d.neg.toLocaleString()} (${pct(d.neg, d.count)})<br/>Avg mood: ${d.avgC >= 0 ? '+' : ''}${d.avgC.toFixed(3)}`);
+      });
+      el.addEventListener('mouseleave', hideTip);
+    });
+
+    document.querySelectorAll('#ds-toggle button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#ds-toggle button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.ds = btn.dataset.ds;
+        render();
+      });
+    });
+
+    document.querySelectorAll('#mode-toggle button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#mode-toggle button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.mode = btn.dataset.mode;
+        render();
+      });
+    });
+
+    document.getElementById('model-select').addEventListener('change', e => {
+      state.model = e.target.value;
+      render();
+    });
+
+    renderOdo();
+    renderStaticCharts();
+    render();
+  </script>
+</body>
+</html>
